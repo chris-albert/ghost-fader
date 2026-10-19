@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the Ghost Fader KiCad 9 schematic (root + 5 sheets), symbol lib and footprints."""
+"""Generate the Ghost Fader KiCad 9 schematic (root + 5 sheets), symbol lib and footprints.
+
+Also writes a second root, ghost-fader-stack.kicad_sch, for the two-board stack: the same five sheets plus sheet 6
+(link.kicad_sch) with the board-link connector pair J5 / J6. Both roots share the sheet files; each symbol carries an
+instance entry per project."""
 import sys, os, math, uuid, json
 sys.path.insert(0, os.path.dirname(__file__))
 from sexp import parse, dump, libsym, pins as sympins, Q
@@ -7,7 +11,8 @@ from sexp import parse, dump, libsym, pins as sympins, Q
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 KLIB = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols/'
 PROJECT = 'ghost-fader'
-DATE = '2026-09-09'
+STACK = 'ghost-fader-stack'
+DATE = '2026-10-18'
 REV = 'D'
 G = 2.54
 
@@ -109,7 +114,7 @@ def copysym(lib, name, newname=None, value=None):
 
 LIBSYMS = {}   # lib_id -> sexp
 for lib, name in [('Device', 'R'), ('Device', 'C'), ('Device', 'C_Polarized'), ('Device', 'L'), ('Device', 'FerriteBead'), ('Device', 'LED'),
-                  ('Switch', 'SW_DIP_x04'), ('Connector_Audio', 'AudioJack3_SwitchTR'),
+                  ('Switch', 'SW_DIP_x04'), ('Connector_Audio', 'AudioJack3_SwitchTR'), ('Connector_Generic', 'Conn_02x06_Odd_Even'),
                   ('power', 'GND'), ('power', '+12V'), ('power', '-12V'), ('power', '+5V'), ('power', '+5VA'), ('power', '+3V3'), ('power', 'PWR_FLAG')]:
     _, base, s = copysym(lib, name)
     LIBSYMS[f'{lib}:{base}'] = s
@@ -156,6 +161,7 @@ FOOTPRINTS = {
     'XIAO': 'GhostFader:XIAO_RP2040_THT',
     'TBA2': 'Converter_DCDC:Converter_DCDC_TRACO_TBA2-xxxx_Dual_THT',
     'JACK': 'Connector_Audio:Jack_6.35mm_Neutrik_NRJ6HF_Horizontal',
+    'IDC12': 'Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical',
 }
 
 def symbbox(lib_id, unit):
@@ -224,7 +230,7 @@ class Part:
         if two_pin:
             return ((x, by0 - 1.27), 'center', (x, by1 + 1.27), 'center', ang, False)
         return ((bx0, by0 - 1.27), 'left', (bx0, by1 + 1.27), 'left', ang, False)
-    def sexp(self, path):
+    def sexp(self, instances):
         d = PINPOS[self.lib_id]
         nums = sorted({n for (u, n) in d if u in (0, self.unit)} if not self.lib_id.endswith('OPA2134') else {n for (u, n) in d if u == self.unit}, key=lambda s: (len(s), s))
         m = f' (mirror {self.mirror})' if self.mirror else ''
@@ -240,7 +246,8 @@ class Part:
         lines.append(f'  (property "Datasheet" "" (at {self.x:g} {self.y:g} 0) (effects (font (size 1.27 1.27)) (hide yes)))')
         for n in nums:
             lines.append(f'  (pin "{n}" (uuid "{U()}"))')
-        lines.append(f'  (instances (project "{PROJECT}" (path "{path}" (reference "{self.ref}") (unit {self.unit}))))')
+        inst = ' '.join(f'(project "{proj}" (path "{path}" (reference "{self.ref}") (unit {self.unit})))' for proj, path in instances)
+        lines.append(f'  (instances {inst})')
         lines.append(')')
         return '\n'.join(lines)
 
@@ -249,7 +256,7 @@ class Sheet:
         self.fname, self.title, self.comment = fname, title, comment
         self.parts, self.items, self.libs = [], [], set()
         self.wires, self.juncs, self.labpts = [], set(), set()
-        self.sheet_uuid = U()   # uuid of the (sheet ...) element in the root
+        self.sheet_uuids = {}   # project -> uuid of the (sheet ...) element in that root
         self.file_uuid = U()
         self.npwr = 0
     def place(self, lib_id, ref, value, x, y, rot=0, mirror=None, unit=1, fp='', hide_value=False):
@@ -336,9 +343,12 @@ class Sheet:
             self.items.append(f'(wire (pts (xy {a[0]:g} {a[1]:g}) (xy {b[0]:g} {b[1]:g})) (stroke (width 0) (type default)) (uuid "{U()}"))')
         for x, y in sorted(self.juncs):
             self.items.append(f'(junction (at {x:g} {y:g}) (diameter 0) (color 0 0 0 0) (uuid "{U()}"))')
-    def write(self, root_uuid):
+    def sheet_uuid(self, project):
+        return self.sheet_uuids.setdefault(project, U())
+    def write(self, roots):
+        """roots: [(project, root_uuid)] for every root schematic that includes this sheet."""
         self.finalize_wires()
-        path = f'/{root_uuid}/{self.sheet_uuid}'
+        instances = [(proj, f'/{root_uuid}/{self.sheet_uuid(proj)}') for proj, root_uuid in roots]
         out = [f'(kicad_sch (version 20250114) (generator "ghost-fader-gen") (generator_version "9.0") (uuid "{self.file_uuid}") (paper "A3")',
                f'  (title_block (title "{self.title}") (date "{DATE}") (rev "{REV}") (company "Ghost Fader") (comment 1 "{self.comment}") (comment 2 "https://chris-albert.github.io/ghost-fader/"))',
                '  (lib_symbols']
@@ -349,7 +359,7 @@ class Sheet:
                 out.append(dump(sym, 2))
         out.append('  )')
         out += self.items
-        out += [p.sexp(path) for p in self.parts]
+        out += [p.sexp(instances) for p in self.parts]
         out.append(')')
         open(os.path.join(OUT, self.fname), 'w').write('\n'.join(out) + '\n')
 
@@ -615,41 +625,71 @@ def build_power():
     s.text('Flags (unlabelled) mark +5V, +12V, -12V and GND_USB as driven for ERC, since they sit behind FB1 / L1 / L2 or the XIAO.', 147.32, 88.9, 1.0)
     return s
 
+# ---------------------------------------------------------------- Sheet 6: board link (two-board stack only)
+LINK_PINS = [('1', '+12V'), ('2', 'GND'), ('3', '-12V'), ('4', 'GND'), ('5', '+5VA'), ('6', 'GND'),
+             ('7', 'SCLK'), ('8', 'SDI'), ('9', '~{CS}'), ('10', '~{MUTE}'), ('11', 'SENSE_L'), ('12', 'SENSE_R')]
+def build_link():
+    s = Sheet('link.kicad_sch', 'Ghost Fader - Sheet 6: Board link', 'Two-board stack: J5 on the main board, J6 on the control board, 12-way ribbon')
+    def conn(ref, x, value):
+        j = s.place('Connector_Generic:Conn_02x06_Odd_Even', ref, value, x, 101.6, fp=FOOTPRINTS['IDC12'])
+        # rails on pins 1/3/5 and their grounds on 2/4/6 are 2.54 mm apart, so each gets a longer stub than the one above
+        # it and its symbol stands on a 7.62 mm riser (rails point up on the left, GNDs point up on the right)
+        for num, name in LINK_PINS:
+            d = 'L' if int(num) % 2 else 'R'
+            if name in ('+12V', '-12V', '+5VA', 'GND'):
+                n = {'1': 3, '3': 9, '5': 15, '2': 3, '4': 7, '6': 11}[num]
+                end = s.stub(j.p(num), d, n)
+                top = s.stub(end, 'U', 3)
+                s.pwr(name, *top, 180 if name == 'GND' else 0)
+            elif name.startswith('SENSE'): s.stub_glabel(j.p(num), d, name, 4, 'output')
+            else: s.stub_glabel(j.p(num), d, name, 4)
+    conn('J5', 76.2, 'main board')
+    conn('J6', 177.8, 'control board')
+    s.text('Two-board stack. J5 sits on the main board (jacks, receivers, PGA matrix, summer, drivers), J6 on the control board\n'
+           '(XIAO, U8 isolator, PS1 DC-DC, U10 78L05, rail filters) mounted on 15 mm standoffs above it. A 12-way IDC ribbon joins\n'
+           'them pin for pin, so electrically J5 and J6 are the same twelve nets. Everything that crosses is on the audio ground side\n'
+           'of the barrier: the rails, +5VA, the four isolated control lines and the two plug-sense lines. Three GND pins: one next to\n'
+           'each rail and one next to SCLK. The single-board layouts do not use this sheet.', 33.02, 45.72, 1.1)
+    s.text('Pinout: 1 +12V, 2 GND, 3 -12V, 4 GND, 5 +5VA, 6 GND, 7 SCLK, 8 SDI, 9 /CS, 10 /MUTE, 11 SENSE_L, 12 SENSE_R.', 33.02, 139.7, 1.1)
+    return s
+
 # ---------------------------------------------------------------- Root
-def build_root(sheets):
+def build_root(sheets, project, title, intro):
     root_uuid = U()
     out = [f'(kicad_sch (version 20250114) (generator "ghost-fader-gen") (generator_version "9.0") (uuid "{root_uuid}") (paper "A4")',
-           f'  (title_block (title "Ghost Fader - Rev D") (date "{DATE}") (rev "{REV}") (company "Ghost Fader") (comment 1 "USB-MIDI volume and pan for two balanced line channels") (comment 2 "https://chris-albert.github.io/ghost-fader/"))',
+           f'  (title_block (title "{title}") (date "{DATE}") (rev "{REV}") (company "Ghost Fader") (comment 1 "USB-MIDI volume and pan for two balanced line channels") (comment 2 "https://chris-albert.github.io/ghost-fader/"))',
            '  (lib_symbols)']
     def txt(t, x, y, size=1.27):
         t = t.replace('"', '\\"').replace('\n', '\\n')
         return f'  (text "{t}" (exclude_from_sim no) (at {x:g} {y:g} 0) (effects (font (size {size:g} {size:g})) (justify left bottom)) (uuid "{U()}"))'
     out.append(txt('Ghost Fader', 25.4, 33.02, 3.5))
-    out.append(txt('USB-MIDI-controlled volume and pan for two balanced 1/4" line channels. Bus powered, no external supply.\nSheets: 1 input, 2 matrix, 3 output, 4 control, 5 power. Nets between sheets are global labels; rails are power symbols.\nTwo grounds: GND_USB (XIAO, USB) and GND (audio). Only PS1 (power) and U8 (control) cross between them, plus C45 / R17.', 25.4, 40.64, 1.27))
+    out.append(txt(intro, 25.4, 40.64, 1.27))
     for i, sh in enumerate(sheets):
         x, y = 25.4 + (i % 3) * 63.5, 55.88 + (i // 3) * 33.02
         w, h = 50.8, 20.32
-        out.append(f'  (sheet (at {x:g} {y:g}) (size {w:g} {h:g}) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000)) (uuid "{sh.sheet_uuid}")')
+        out.append(f'  (sheet (at {x:g} {y:g}) (size {w:g} {h:g}) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (fields_autoplaced yes) (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000)) (uuid "{sh.sheet_uuid(project)}")')
         out.append(f'    (property "Sheetname" "{sh.title.split(": ")[1]}" (at {x:g} {y - 0.7:g} 0) (effects (font (size 1.27 1.27)) (justify left bottom)))')
         out.append(f'    (property "Sheetfile" "{sh.fname}" (at {x:g} {y + h + 0.6:g} 0) (effects (font (size 1.27 1.27)) (justify left top)))')
-        out.append(f'    (instances (project "{PROJECT}" (path "/{root_uuid}" (page "{i + 2}"))))')
+        out.append(f'    (instances (project "{project}" (path "/{root_uuid}" (page "{i + 2}"))))')
         out.append('  )')
     out.append(txt('Signal flow:  J1/J2 -> U1/U2 THAT1246 (-6 dB) -> C3-C6 -> U3/U4 PGA2310 2x2 matrix -> R2-R9 + U5 OPA2134 summers (x2) -> U6/U7 THAT1646 (+6 dB) -> J3/J4\nControl:      XIAO RP2040 USB MIDI -> U8 ISO7762F -> SPI (SCLK, SDI, /CS) + /MUTE -> U3 -> U4.  Plug sense from J1/J2 ring-normal contacts, back through U8.\nPower:        XIAO 5V pin (USB 5 V) -> FB1 -> PS1 TBA 2-0522 -> +/-12 V (audio ground).  +12 V -> U10 78L05 -> +5VA for PGA logic and U8 side 2.', 25.4, 130, 1.1))
     out.append('  (sheet_instances (path "/" (page "1")))')
     out.append(')')
-    open(os.path.join(OUT, f'{PROJECT}.kicad_sch'), 'w').write('\n'.join(out) + '\n')
+    open(os.path.join(OUT, f'{project}.kicad_sch'), 'w').write('\n'.join(out) + '\n')
     return root_uuid
 
-def write_project():
-    pro = {"board": {"design_settings": {"defaults": {}, "rules": {'max_error': 0.005, 'min_clearance': 0.2, 'min_connection': 0.0, 'min_copper_edge_clearance': 0.25, 'min_groove_width': 0.0, 'min_hole_clearance': 0.25, 'min_hole_to_hole': 0.25, 'min_microvia_diameter': 0.2, 'min_microvia_drill': 0.1, 'min_resolved_spokes': 1, 'min_silk_clearance': 0.0, 'min_text_height': 0.8, 'min_text_thickness': 0.08, 'min_through_hole_diameter': 0.3, 'min_track_width': 0.2, 'min_via_annular_width': 0.1, 'min_via_diameter': 0.6, 'solder_mask_to_copper_clearance': 0.0, 'use_height_for_length_calcs': True}}, "layer_presets": [], "viewports": []},
+def write_project(project):
+    pro = {"board": {"design_settings": {"defaults": {}, "rules": {'max_error': 0.005, 'min_clearance': 0.2, 'min_connection': 0.0, 'min_copper_edge_clearance': 0.25, 'min_groove_width': 0.0, 'min_hole_clearance': 0.25, 'min_hole_to_hole': 0.25, 'min_microvia_diameter': 0.2, 'min_microvia_drill': 0.1, 'min_resolved_spokes': 1, 'min_silk_clearance': 0.0, 'min_text_height': 0.6, 'min_text_thickness': 0.08, 'min_through_hole_diameter': 0.3, 'min_track_width': 0.2, 'min_via_annular_width': 0.1, 'min_via_diameter': 0.6, 'solder_mask_to_copper_clearance': 0.0, 'use_height_for_length_calcs': True}}, "layer_presets": [], "viewports": []},
            "boards": [], "cvpcb": {"equivalence_files": []},
            "libraries": {"pinned_footprint_libs": [], "pinned_symbol_libs": []},
-           "meta": {"filename": f"{PROJECT}.kicad_pro", "version": 3},
+           "meta": {"filename": f"{project}.kicad_pro", "version": 3},
            "net_settings": {"classes": [{'bus_width': 12, 'clearance': 0.25, 'diff_pair_gap': 0.25, 'diff_pair_via_gap': 0.25, 'diff_pair_width': 0.2, 'line_style': 0, 'microvia_diameter': 0.3, 'microvia_drill': 0.1, 'name': 'Default', 'pcb_color': 'rgba(0, 0, 0, 0.000)', 'priority': 2147483647, 'schematic_color': 'rgba(0, 0, 0, 0.000)', 'track_width': 0.3, 'via_diameter': 0.8, 'via_drill': 0.4, 'wire_width': 6}, {'bus_width': 12, 'clearance': 0.25, 'diff_pair_gap': 0.25, 'diff_pair_via_gap': 0.25, 'diff_pair_width': 0.2, 'line_style': 0, 'microvia_diameter': 0.3, 'microvia_drill': 0.1, 'name': 'Power', 'pcb_color': 'rgba(0, 0, 0, 0.000)', 'priority': -1, 'schematic_color': 'rgba(0, 0, 0, 0.000)', 'track_width': 0.6, 'via_diameter': 0.9, 'via_drill': 0.5, 'wire_width': 6}], "meta": {"version": 4}, "netclass_patterns": [{'netclass': 'Power', 'pattern': '+5V'}, {'netclass': 'Power', 'pattern': 'USB_5V'}, {'netclass': 'Power', 'pattern': '+12V'}, {'netclass': 'Power', 'pattern': '-12V'}, {'netclass': 'Power', 'pattern': 'GND'}, {'netclass': 'Power', 'pattern': 'GND_USB'}, {'netclass': 'Power', 'pattern': '+5VA'}, {'netclass': 'Power', 'pattern': 'Net-(PS1-+Vout)'}, {'netclass': 'Power', 'pattern': 'Net-(PS1--Vout)'}]},
            "pcbnew": {"page_layout_descr_file": ""},
            "schematic": {"drawing": {}, "legacy_lib_dir": "", "legacy_lib_list": [], "meta": {"version": 1}},
            "sheets": [], "text_variables": {}}
-    json.dump(pro, open(os.path.join(OUT, f'{PROJECT}.kicad_pro'), 'w'), indent=2)
+    json.dump(pro, open(os.path.join(OUT, f'{project}.kicad_pro'), 'w'), indent=2)
+
+def write_libs():
     open(os.path.join(OUT, 'sym-lib-table'), 'w').write('(sym_lib_table (version 7)\n  (lib (name "GhostFader")(type "KiCad")(uri "${KIPRJMOD}/GhostFader.kicad_sym")(options "")(descr "Ghost Fader project symbols"))\n)\n')
     open(os.path.join(OUT, 'fp-lib-table'), 'w').write('(fp_lib_table (version 7)\n  (lib (name "GhostFader")(type "KiCad")(uri "${KIPRJMOD}/GhostFader.pretty")(options "")(descr "Ghost Fader project footprints"))\n)\n')
     # symbol library with the custom parts
@@ -688,10 +728,20 @@ def write_project():
     usb = [((-4.5, -10.5), (-4.5, -11.9)), ((-4.5, -11.9), (4.5, -11.9)), ((4.5, -11.9), (4.5, -10.5))]
     fp('XIAO_RP2040_THT', 'Seeed Studio XIAO RP2040 on 2 x 7 header pins, 0.6 in row spacing, 2.54 mm pitch. Pad numbers as on the Seeed footprint (1-7 left row from the USB end, 8-14 right row from the far end). USB-C overhangs the top edge by 1.4 mm.', pads, (-8.89, -10.5, 8.89, 10.5), extra=usb)
 
+INTRO = ('USB-MIDI-controlled volume and pan for two balanced 1/4" line channels. Bus powered, no external supply.\n'
+         'Sheets: 1 input, 2 matrix, 3 output, 4 control, 5 power. Nets between sheets are global labels; rails are power symbols.\n'
+         'Two grounds: GND_USB (XIAO, USB) and GND (audio). Only PS1 (power) and U8 (control) cross between them, plus C45 / R17.')
+INTRO_STACK = ('The same circuit split over two boards: a main board (jacks and the whole audio path) and a control board\n'
+               '(XIAO, isolator, DC-DC, 78L05 and rail filters) on standoffs above it, joined by a 12-way ribbon, sheet 6.\n'
+               'Sheets 1-5 are shared with the single-board schematic ghost-fader.kicad_sch; only sheet 6 is new.')
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     sheets = [build_input(), build_matrix(), build_output(), build_control(), build_power()]
-    root = build_root(sheets)
-    for sh in sheets: sh.write(root)
-    write_project()
+    link = build_link()
+    root = build_root(sheets, PROJECT, 'Ghost Fader - Rev D', INTRO)
+    root_stack = build_root(sheets + [link], STACK, 'Ghost Fader - Rev D, two-board stack', INTRO_STACK)
+    for sh in sheets: sh.write([(PROJECT, root), (STACK, root_stack)])
+    link.write([(STACK, root_stack)])
+    write_project(PROJECT); write_project(STACK); write_libs()
     print('wrote', OUT)
