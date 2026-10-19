@@ -42,7 +42,16 @@ EXPECTED = [
 ]
 NC = ['U1.8', 'U2.8', 'U4.7', 'J3.RN', 'J3.TN', 'J4.RN', 'J4.TN']
 
+# two-board stack (ghost-fader-stack.kicad_sch): J5 (main board) and J6 (control board) sit on these nets, pin for pin
+LINK = {'+12V': '1', 'GND': ['2', '4', '6'], '-12V': '3', '+5VA': '5', 'SCLK': '7', 'SDI': '8', '/CS': '9', '/MUTE': '10', 'SENSE_L': '11', 'SENSE_R': '12'}
+
 t = ET.parse(sys.argv[1]).getroot()
+refs = {c.get('ref') for c in t.iter('comp')}
+if 'J5' in refs:
+    for i, (name, exact, passives) in enumerate(EXPECTED):
+        if name in LINK:
+            pins = LINK[name] if isinstance(LINK[name], list) else [LINK[name]]
+            EXPECTED[i] = (name, exact + [f'{j}.{n}' for j in ('J5', 'J6') for n in pins], passives)
 nets = {}
 for n in t.iter('net'):
     nodes = {f"{nd.get('ref')}.{nd.get('pin')}" for nd in n.findall('node') if not nd.get('ref').startswith('#')}

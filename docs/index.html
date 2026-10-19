@@ -117,8 +117,8 @@ li{margin:0 0 6px}
     <p class="sub">USB-MIDI-controlled volume and pan for two balanced ¼″ line channels. Balanced in, always-balanced out, one input becomes stereo automatically. Bus-powered XIAO RP2040 plus a 2×2 gain matrix of PGA2310 attenuators.</p>
   </div>
   <div class="meta">
-    <div>Sheet set</div><div>0 block · 1 input · 2 matrix · 3 output · 4 control · 5 power · <a href="#full-schematic">full KiCad schematic</a></div>
-    <div>Revision</div><div>D · 2026-09-09 · USB only · audio ground isolated from USB</div>
+    <div>Sheet set</div><div>0 block · 1 input · 2 matrix · 3 output · 4 control · 5 power · 6 board link (stack) · <a href="#full-schematic">full KiCad schematic</a></div>
+    <div>Revision</div><div>D · 2026-10-18 · USB only · audio ground isolated from USB · two-board stack layout added</div>
     <div>Signal level</div><div>+4 dBu nominal, +22 dBu peak</div>
     <div>Rails</div><div>USB 5 V → isolated ±12 V analog → 5 V logic (78L05) · 3.3 V XIAO, USB side</div>
   </div>
@@ -781,7 +781,7 @@ li{margin:0 0 6px}
 <section id="full-schematic">
   <div class="eyebrow">Full schematic · KiCad 9</div>
   <div class="prose">
-    <p>The complete, layout-ready schematic: datasheet pin numbers on every IC, every bypass and bulk cap, the 1646 sense caps, build-outs and RF caps, all as a five-sheet hierarchical KiCad 9 project. Inter-sheet nets are global labels; rails are power symbols. It passes ERC with zero violations, and the exported netlist was checked pin-for-pin against an independently written connectivity list (61 nets, 263 pins).</p>
+    <p>The complete, layout-ready schematic: datasheet pin numbers on every IC, every bypass and bulk cap, the 1646 sense caps, build-outs and RF caps, all as a five-sheet hierarchical KiCad 9 project (a second root adds sheet 6 for the two-board stack). Inter-sheet nets are global labels; rails are power symbols. It passes ERC with zero violations, and the exported netlist was checked pin-for-pin against an independently written connectivity list (61 nets, 263 pins).</p>
   </div>
   <div class="dl">
     <a href="schematic/ghost-fader-schematic.pdf">PDF, all sheets</a>
@@ -793,6 +793,7 @@ li{margin:0 0 6px}
   <figure class="sch"><div class="scroll"><img src="schematic/sheet3-output.svg" alt="Sheet 3: THAT 1646 drivers U6 and U7 with 10 µF sense caps, 10 ohm build-out resistors and 100 pF RF caps into output jacks J3 and J4." loading="lazy"></div><figcaption><b>Sheet 3 · Balanced outputs.</b> U6/U7 THAT 1646 with sense caps C17–C20, build-outs R10–R13, RF caps, jacks J3/J4.</figcaption></figure>
   <figure class="sch"><div class="scroll"><img src="schematic/sheet4-control.svg" alt="Sheet 4: XIAO RP2040 with DIP switch SW1 on D2 to D5, plug sense on D0 and D1, SPI on D7, D8, D10 and mute on D6, all through the ISO7762F isolator U8, with pull-down R15 on the audio side and activity LED on D9." loading="lazy"></div><figcaption><b>Sheet 4 · Control.</b> XIAO pins are numbered 1–14 as on Seeed's footprint: 1–7 down the left row from the USB end, 8–14 up the right. The 5V pin exports the USB 5 V to sheet 5; 3V3 feeds U8's side 1. The MCU_ nets are the USB side of U8, the plain names its audio side. GND_USB is the USB ground.</figcaption></figure>
   <figure class="sch"><div class="scroll"><img src="schematic/sheet5-power.svg" alt="Sheet 5: USB 5 V through ferrite bead FB1 and 47 µF C11 into TBA 2-0522 isolated DC-DC PS1, giving plus and minus 12 V through L1, L2 and 100 µF caps; a 78L05 U10 makes +5VA from +12 V; C45 and R17 bridge GND_USB to GND." loading="lazy"></div><figcaption><b>Sheet 5 · Power.</b> No external supply. USB 5 V → FB1 → PS1 (board-mounted isolated DC-DC) → ±12 V → U10 → +5VA. Audio star ground at PS1 Common; the ground barrier C45 / R17 beside it.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="schematic/sheet6-link.svg" alt="Sheet 6: two 2 by 6 box headers J5 and J6 on the same twelve nets: the plus and minus 12 V and +5VA rails with grounds, SCLK, SDI, CS, MUTE and the two plug-sense lines." loading="lazy"></div><figcaption><b>Sheet 6 · Board link (two-board stack only).</b> J5 on the main board and J6 on the control board, joined pin for pin by a 12-way ribbon. Lives in the second root <code>ghost-fader-stack.kicad_sch</code>, which shares sheets 1 to 5; <a href="schematic/ghost-fader-stack-schematic.pdf">PDF of that root</a>.</figcaption></figure>
   <div class="note prose"><b>Footprints.</b> Every part has one. The jacks use KiCad's stock Neutrik NRJ6HF horizontal footprint (pad names T, R, S, TN, RN, SN match the symbol). The XIAO RP2040 footprint (2 × 7 header pins on 0.6 in rows) is in the project library, drawn to Seeed's published dimensions; the TBA 2, the ISO7762F (SOIC-16 wide) and the 78L05 (TO-92) use KiCad's stock footprints. The symbol library and the generator script that produced the schematic live in <code>hardware/kicad/</code>.</div>
 </section>
 
@@ -822,6 +823,24 @@ li{margin:0 0 6px}
   <figure class="sch"><div class="scroll"><img src="pcb-narrow/top.png" alt="Top of the bare narrow Ghost Fader board, 207 by 38 mm: output jacks stacked on the left end, drivers and summer, two PGA2310 DIPs stacked across the board, XIAO RP2040 across the board with USB-C at the rear edge, DIP switch, DC-DC and filters, receivers, input jacks stacked on the right end." loading="lazy"></div><figcaption><b>Top, bare board.</b> J3/J4 out on the left end, U6/U7 and U5, U3/U4 stacked, U9 XIAO across the board with USB-C at the rear edge, SW1, PS1 and filters, U1/U2, J1/J2 in on the right end.</figcaption></figure>
   <figure class="sch"><div class="scroll"><img src="pcb-narrow/bottom.png" alt="Bottom of the narrow Ghost Fader board, mirrored: ground pour with routed tracks and jack labels." loading="lazy"></div><figcaption><b>Bottom.</b> Ground pour and the rest of the routing.</figcaption></figure>
   <div class="note prose"><b>Box.</b> Drill each end wall on the jack centres, 10 and 28 mm from the board's rear edge, at the NRJ6HF bushing height, and slot the rear wall for the USB-C plug (clearance all round, the shell is on the USB ground) with a 3 mm LED hole 107 mm from the left end. Parts come within 1 mm of the long edges, so keep the walls clear above the board.</div>
+</section>
+
+<section>
+  <div class="eyebrow">Two-board stack · main 150 × 38 mm + control 75 × 38 mm</div>
+  <div class="prose">
+    <p>The narrow board is long because everything sits in one row. This layout splits the same circuit over two boards, one above the other, so the in-line box drops from 207 to 150 mm and the jacks are 57 mm closer together. The <b>main board</b> carries the jacks and the whole audio path: output jacks, drivers and summer, coupling caps, the two PGA2310s stacked across the board, the link header J5 with the plug-sense pull-ups under it, the receivers, the ±12 V bulk caps and the input jacks. It is all audio ground, one pour per layer, no split. The <b>control board</b> sits on four M3 × 15 mm standoffs above it, rear edges flush, its left end 59 mm from the output end: XIAO with its USB-C at the rear edge, LED, DIP switch, ferrite and reservoir, the isolator U8, the DC-DC PS1, the 78L05 and rail filters, and J6. It carries the whole ground barrier, the USB island being its left 37.5 mm with U8, PS1, C45 and R17 straddling the 2 mm gap as on the other boards. A 12-way IDC ribbon about 50 mm long joins J5 and J6 pin for pin (sheet 6): rails and grounds, the four isolated control lines and the two sense lines, all on the audio side of the barrier. Both boards are routed and DRC clean, parity checked against the stack schematic, and the gap check passes. Placement for both is one table in <code>tools/build_pcb_stack.py</code>; the other two boards are unchanged.</p>
+  </div>
+  <div class="dl">
+    <a href="https://github.com/chris-albert/ghost-fader/raw/main/hardware/ghost-fader-stack-main-gerbers.zip">Main board gerbers + drill (zip)</a>
+    <a href="https://github.com/chris-albert/ghost-fader/raw/main/hardware/ghost-fader-stack-control-gerbers.zip">Control board gerbers + drill (zip)</a>
+    <a href="https://github.com/chris-albert/ghost-fader/blob/main/hardware/kicad/ghost-fader-stack-main.kicad_pcb">Main board KiCad file</a>
+    <a href="https://github.com/chris-albert/ghost-fader/blob/main/hardware/kicad/ghost-fader-stack-control.kicad_pcb">Control board KiCad file</a>
+  </div>
+  <figure class="sch"><div class="scroll"><img src="pcb-stack/main-top.png" alt="Top of the bare main board of the two-board stack, 150 by 38 mm: output jacks on the left end, THAT 1646 drivers and OPA2134 summer, coupling caps, two PGA2310 DIPs stacked across the board, the 2 by 6 link header J5 with R1 and R14 under it, THAT 1246 receivers, three bulk caps between two standoff holes, input jacks on the right end." loading="lazy"></div><figcaption><b>Main board, top.</b> J3/J4 out on the left, U6/U7 and U5, C3–C6, U3/U4, J5 with R14/R1 under it, U1/U2, C42/C41/C43, J1/J2 in on the right. The four dark rings are the standoff holes with their copper keepouts.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="pcb-stack/main-bottom.png" alt="Bottom of the main board of the two-board stack, mirrored: one ground pour with the routed tracks and jack labels." loading="lazy"></div><figcaption><b>Main board, bottom.</b> One audio ground pour; no split on this board.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="pcb-stack/control-top.png" alt="Top of the bare control board of the two-board stack, 75 by 38 mm: XIAO RP2040 with USB-C at the rear edge, LED, DIP switch, reservoir cap and ferrite on the USB ground island at the left, the ISO7762F isolator and TBA 2 DC-DC straddling the vertical gap, rail filters, 78L05 and the 2 by 6 link header J6 on the right." loading="lazy"></div><figcaption><b>Control board, top.</b> U9 XIAO, LED1, SW1, C11, FB1 on the island; U8 and PS1 across the gap with C45 above and R17 below; L1/L2, C12/C13, U10 and J6 on the audio side.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="pcb-stack/control-bottom.png" alt="Bottom of the control board of the two-board stack, mirrored: USB ground pour on one side of the gap, audio ground pour on the other." loading="lazy"></div><figcaption><b>Control board, bottom.</b> The two pours and the 2 mm gap between them.</figcaption></figure>
+  <div class="note prose"><b>Box.</b> About 40 × 152 mm inside and 32 mm tall: the same end-wall jack holes and board ledge as the narrow box, the USB-C slot and the 3 mm LED hole in the rear wall 16.6 mm higher (LED 32.9 mm from the control board's left end, which is 59 mm from the output end), the DIP switch under the lid. Main-board standoff holes at (67, 3.8), (67, 34), (119.25, 3.8), (119.25, 34) mm from the output end and the rear edge; 15 mm standoffs clear the 11 mm radial caps.</div>
 </section>
 
 <section>
@@ -930,11 +949,15 @@ void writeMatrix(float a, float b, float c, float d){
       <tr><td class="m">C45</td><td class="n">1</td><td class="m">1 nF 1 kV ceramic</td><td>Ground barrier: GND to GND_USB</td><td class="n">0.15</td><td>Straddles the pour gap next to PS1. Gives the converter's switching current a local return</td></tr>
       <tr><td class="m">R17</td><td class="n">1</td><td class="m">1 MΩ</td><td>Ground barrier bleed: GND to GND_USB</td><td class="n">0.05</td><td>Straddles the pour gap. Keeps the audio side from floating away with nothing plugged in</td></tr>
       <tr><td class="m">C40–C43</td><td class="n">4</td><td class="m">10 µF 25 V</td><td>±12 V bulk, one pair at the input end and one at the output end</td><td class="n">0.10</td><td></td></tr>
+      <tr class="grp"><td colspan="6">Two-board stack only</td></tr>
+      <tr><td class="m">J5, J6</td><td class="n">2</td><td class="m">2 × 6 shrouded box header, 2.54 mm</td><td>Board link, one per board</td><td class="n">0.30</td><td>Stock KiCad IDC-Header_2x06 footprint</td></tr>
+      <tr><td class="m">RIBBON</td><td class="n">1</td><td class="m">12-way IDC ribbon, ~50 mm</td><td>J5 to J6, pin for pin</td><td class="n">1.50</td><td>2 × 6 sockets both ends</td></tr>
+      <tr><td class="m">STANDOFF</td><td class="n">4</td><td class="m">M3 × 15 mm, 8 screws</td><td>Control board above the main board</td><td class="n">1.50</td><td>Metal is fine: the holes sit in copper keepouts</td></tr>
       <tr class="grp"><td colspan="6">Mechanical</td></tr>
       <tr><td class="m">ENC</td><td class="n">1</td><td class="m">Hammond 1590BB</td><td>Die-cast aluminium, 119 × 94 × 34 mm</td><td class="n">12.00</td><td>1590DD if you want a hand-solderable spread</td></tr>
       <tr><td class="m">PCB</td><td class="n">1</td><td class="m">2-layer, 108 × 80 mm</td><td>Routed, ground pour both sides, jacks on the rear edge, DC-DC on the far edge; gerbers in the repo</td><td class="n">10.00</td><td>5 boards from JLCPCB or OSH Park</td></tr>
     </tbody>
-    <tfoot><tr><td colspan="4">Estimated total, one unit at single-piece prices</td><td class="n">≈ 116</td><td>≈ 106 with the narrow board in a printed box. Cost-down variant (one PGA2310 + DG419): ≈ 96</td></tr></tfoot>
+    <tfoot><tr><td colspan="4">Estimated total, one unit at single-piece prices</td><td class="n">≈ 116</td><td>≈ 106 with the narrow board in a printed box, ≈ 112 for the two-board stack. Cost-down variant (one PGA2310 + DG419): ≈ 96</td></tr></tfoot>
   </table>
   </div>
 </section>
