@@ -32,6 +32,7 @@ def prop(name, val, x=0, y=0, hide=False, justify=None):
     return ['property', Q(name), Q(val), ['at', f'{x:g}', f'{y:g}', '0'], eff]
 
 BOX = {}   # GhostFader box symbols: (hw, hh)
+OPAMPS = {'GhostFader:OPA2134'}   # dual op-amp symbols (LM2904 drawing): units 1, 2 = amplifiers, 3 = power
 def boxsym(name, refpfx, w, h, pinlist, desc, units=1):
     """pinlist: (num, name, side, pos, etype). side L/R/T/B, pos = offset along the side (mm, lib coords, y up)."""
     hw, hh = w / 2, h / 2
@@ -213,10 +214,10 @@ class Part:
             up = (rot == 0) != (name in ('GND', 'GND_USB'))
             vy = y - 3.81 if up else y + 3.81
             return ((x, y), 'left', (x, vy), 'center', 0, name == 'PWR_FLAG')
-        if lib in BOX and not lib.endswith('OPA2134'):
+        if lib in BOX and lib not in OPAMPS:
             hw, hh = BOX[lib]
             return ((x + hw - 2.54, y - hh - 3.81), 'left', (x + hw - 2.54, y - hh - 1.27), 'left', 0, False)
-        if lib.endswith('OPA2134'):
+        if lib in OPAMPS:
             if self.unit == 3: return ((x + 2.54, y - 1.27), 'left', (x + 2.54, y + 1.27), 'left', 0, False)
             return ((x - 5.08, y - 6.35), 'left', (x - 5.08, y + 6.35), 'left', 0, False)
         x0, y0, x1, y1 = symbbox(lib, self.unit)
@@ -232,7 +233,7 @@ class Part:
         return ((bx0, by0 - 1.27), 'left', (bx0, by1 + 1.27), 'left', ang, False)
     def sexp(self, instances):
         d = PINPOS[self.lib_id]
-        nums = sorted({n for (u, n) in d if u in (0, self.unit)} if not self.lib_id.endswith('OPA2134') else {n for (u, n) in d if u == self.unit}, key=lambda s: (len(s), s))
+        nums = sorted({n for (u, n) in d if u in (0, self.unit)} if self.lib_id not in OPAMPS else {n for (u, n) in d if u == self.unit}, key=lambda s: (len(s), s))
         m = f' (mirror {self.mirror})' if self.mirror else ''
         lines = [f'(symbol (lib_id "{self.lib_id}") (at {self.x:g} {self.y:g} {self.rot:g}){m} (unit {self.unit}) (exclude_from_sim no) (in_bom {"no" if self.ref.startswith("#") else "yes"}) (on_board {"no" if self.ref.startswith("#") else "yes"}) (dnp no) (uuid "{self.uuid}")']
         (rx, ry), rj, (vx, vy), vj, ang, hv = self.fields()
@@ -654,7 +655,7 @@ def build_link():
     return s
 
 # ---------------------------------------------------------------- Root
-def build_root(sheets, project, title, intro):
+def build_root(sheets, project, title, intro, flow=None):
     root_uuid = U()
     out = [f'(kicad_sch (version 20250114) (generator "ghost-fader-gen") (generator_version "9.0") (uuid "{root_uuid}") (paper "A4")',
            f'  (title_block (title "{title}") (date "{DATE}") (rev "{REV}") (company "Ghost Fader") (comment 1 "USB-MIDI volume and pan for two balanced line channels") (comment 2 "https://chris-albert.github.io/ghost-fader/"))',
@@ -672,7 +673,7 @@ def build_root(sheets, project, title, intro):
         out.append(f'    (property "Sheetfile" "{sh.fname}" (at {x:g} {y + h + 0.6:g} 0) (effects (font (size 1.27 1.27)) (justify left top)))')
         out.append(f'    (instances (project "{project}" (path "/{root_uuid}" (page "{i + 2}"))))')
         out.append('  )')
-    out.append(txt('Signal flow:  J1/J2 -> U1/U2 THAT1246 (-6 dB) -> C3-C6 -> U3/U4 PGA2310 2x2 matrix -> R2-R9 + U5 OPA2134 summers (x2) -> U6/U7 THAT1646 (+6 dB) -> J3/J4\nControl:      XIAO RP2040 USB MIDI -> U8 ISO7762F -> SPI (SCLK, SDI, /CS) + /MUTE -> U3 -> U4.  Plug sense from J1/J2 ring-normal contacts, back through U8.\nPower:        XIAO 5V pin (USB 5 V) -> FB1 -> PS1 TBA 2-0522 -> +/-12 V (audio ground).  +12 V -> U10 78L05 -> +5VA for PGA logic and U8 side 2.', 25.4, 130, 1.1))
+    out.append(txt(flow or FLOW, 25.4, 130, 1.1))
     out.append('  (sheet_instances (path "/" (page "1")))')
     out.append(')')
     open(os.path.join(OUT, f'{project}.kicad_sch'), 'w').write('\n'.join(out) + '\n')
@@ -728,6 +729,7 @@ def write_libs():
     usb = [((-4.5, -10.5), (-4.5, -11.9)), ((-4.5, -11.9), (4.5, -11.9)), ((4.5, -11.9), (4.5, -10.5))]
     fp('XIAO_RP2040_THT', 'Seeed Studio XIAO RP2040 on 2 x 7 header pins, 0.6 in row spacing, 2.54 mm pitch. Pad numbers as on the Seeed footprint (1-7 left row from the USB end, 8-14 right row from the far end). USB-C overhangs the top edge by 1.4 mm.', pads, (-8.89, -10.5, 8.89, 10.5), extra=usb)
 
+FLOW = 'Signal flow:  J1/J2 -> U1/U2 THAT1246 (-6 dB) -> C3-C6 -> U3/U4 PGA2310 2x2 matrix -> R2-R9 + U5 OPA2134 summers (x2) -> U6/U7 THAT1646 (+6 dB) -> J3/J4\nControl:      XIAO RP2040 USB MIDI -> U8 ISO7762F -> SPI (SCLK, SDI, /CS) + /MUTE -> U3 -> U4.  Plug sense from J1/J2 ring-normal contacts, back through U8.\nPower:        XIAO 5V pin (USB 5 V) -> FB1 -> PS1 TBA 2-0522 -> +/-12 V (audio ground).  +12 V -> U10 78L05 -> +5VA for PGA logic and U8 side 2.'
 INTRO = ('USB-MIDI-controlled volume and pan for two balanced 1/4" line channels. Bus powered, no external supply.\n'
          'Sheets: 1 input, 2 matrix, 3 output, 4 control, 5 power. Nets between sheets are global labels; rails are power symbols.\n'
          'Two grounds: GND_USB (XIAO, USB) and GND (audio). Only PS1 (power) and U8 (control) cross between them, plus C45 / R17.')

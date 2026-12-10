@@ -165,6 +165,37 @@ kicad-cli sch export netlist --format kicadsexpr -o /tmp/gf-stack.net ghost-fade
 <KiCad python3> tools/route.py ghost-fader-stack-control.kicad_pcb <freerouting>
 ```
 
+## Looper variant (D-L1, not built)
+
+A separate schematic and pair of boards that add a Daisy Seed3 looper to the two-board stack; rev D is unchanged. Page: `docs/looper.html`.
+
+- Pass-through stays analog: receiver, PGA2310 matrix, summer, driver. No converter is in the live path.
+- Record tap before the faders: L_SE / R_SE go up the ribbon to U12 (OPA1642, inverting, 3k6 / 20k = 0.18) and into the Seed3 codec, so receiver clipping lands on codec full scale.
+- Loop return after the faders: codec out, U13 (OPA1642, inverting, 56k / 10k = 5.6), relay K1, then LOOP_L / LOOP_R into a third 10k input on each summer (R18, R19). R5 / R9 become 20k (summer gain 3). K1 released grounds the loop inputs, so the codec cannot reach the outputs until the Seed3 raises LOOP_EN (D0).
+- The Seed3 is on the audio ground and drives the PGA2310s (SPI1 on D7 / D8 / D10, /MUTE on D9) and reads plug sense (D11, D12). The XIAO stays on the USB ground as a USB-MIDI to serial bridge (D6 TX, D7 RX) through U8, now an ISO7721D, to the Seed3's USART1 (D29 TX / D30 RX).
+- PS2 (Traco TBA 2-0511) makes an isolated 5 V for the Seed3 and the relay. Estimated total draw 0.6 to 0.65 A at 5 V: over a USB 2.0 port's 500 mA, and the Seed3's share is a guess (its datasheet gives no current).
+- The Seed3's own USB-C is on the audio ground: bench flashing only, never connected in use.
+- J7 is a header for a microSD breakout on SDMMC1 (optional).
+
+Boards: `ghost-fader-looper-main.kicad_pcb` and `ghost-fader-looper-control.kicad_pcb`, both 150 x 38 mm, stacked edge to edge on M3 x 20 mm standoffs at the stack's hole pattern. 20 mm because the control board now reaches over the jacks and the jack height is not in any datasheet found: measure one first. A 20-way ribbon joins J5 and J6 through a slot in the control board: odd pins are rails and grounds (1 +12V, 5 -12V, 9 +5VA, the other seven ground), even pins the signals (2 SCLK, 4 SDI, 6 /CS, 8 /MUTE, 10 SENSE_L, 12 SENSE_R, 14 L_SE, 16 R_SE, 18 LOOP_L, 20 LOOP_R). The Seed3 must sit on 8.5 mm sockets: K1, D1, R30, R1 and R14 are on the board under it.
+
+Both boards: 0 unconnected, no copper violations, parity against `ghost-fader-looper.kicad_sch` lists only the other board's footprints. The control board is tight around the ribbon slot: Freerouting is not repeatable on it and usually leaves one connection open, which `tools/finish_route.py` (a small maze router) completes; the committed board was finished that way (R_SE). Its silkscreen has cosmetic overlaps among the small parts at the left end.
+
+No firmware exists for either processor. Nothing has been built or measured.
+
+```
+cd hardware/kicad
+<KiCad python3> tools/gen_looper.py .                          # schematic, Seed3 symbol and footprint
+kicad-cli sch export netlist --format kicadxml -o /tmp/gf-looper.xml ghost-fader-looper.kicad_sch
+python3 tools/check_looper.py /tmp/gf-looper.xml                # netlist against a hand-written table
+kicad-cli sch export netlist --format kicadsexpr -o /tmp/gf-looper.net ghost-fader-looper.kicad_sch
+<KiCad python3> tools/build_pcb_looper.py /tmp/gf-looper.net   # writes both boards
+<KiCad python3> tools/route.py ghost-fader-looper-main.kicad_pcb <freerouting>
+<KiCad python3> tools/route.py ghost-fader-looper-control.kicad_pcb <freerouting>    # about 15 minutes
+<KiCad python3> tools/finish_route.py ghost-fader-looper-control.kicad_pcb R_SE J6.16 R23.1   # whatever the DRC lists as unconnected
+<KiCad python3> tools/check_gap.py ghost-fader-looper-control.kicad_pcb 106.5 108.5 right
+```
+
 ## Notes
 
 - The overview sheets label IC pins by function. The KiCad schematic in `hardware/kicad/` has the real pin numbers and is the one to lay out from.

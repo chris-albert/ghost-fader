@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ghost Fader Looper: the two-board stack with a Daisy Seed3 that records and plays loops beside an all-analog pass-through.">
+<title>Ghost Fader Looper</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#EDF0F3; --paper:#FFFFFF; --ink:#16212C; --muted:#5D6B79; --rule:#C7D0D9; --soft:#E2E7ED;
+  --au:#C2410C; --ctrl:#1D4ED8; --pwr:#3F6212;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F151C; --paper:#161E28; --ink:#E3E9EF; --muted:#93A2B1; --rule:#2B3743; --soft:#1E2833;
+    --au:#FB8A4E; --ctrl:#7FAAF7; --pwr:#9BCB5A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F151C; --paper:#161E28; --ink:#E3E9EF; --muted:#93A2B1; --rule:#2B3743; --soft:#1E2833;
+  --au:#FB8A4E; --ctrl:#7FAAF7; --pwr:#9BCB5A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+h1,h2,h3{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;text-wrap:balance;margin:0}
+h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:700;margin:0 0 6px}
+h3{font-size:16px;font-weight:600;margin:20px 0 6px}
+p{margin:0 0 12px}
+.prose{max-width:70ch}
+a{color:var(--ctrl)}
+code,kbd{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:3px}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;overflow-x:auto;margin:10px 0 16px}
+pre code{background:none;padding:0;font-size:inherit}
+
+/* title block, drawn like a drawing-sheet title block */
+.tb{display:grid;grid-template-columns:1fr auto;border:1.5px solid var(--ink);background:var(--paper);margin-bottom:28px}
+.tb .main{padding:18px 22px;border-right:1.5px solid var(--ink)}
+.tb .meta{display:grid;grid-template-columns:auto auto;gap:0}
+.tb .meta div{padding:8px 14px;border-bottom:1px solid var(--rule);font-family:"IBM Plex Mono",monospace;font-size:12px;white-space:nowrap}
+.tb .meta div:nth-child(odd){color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;border-right:1px solid var(--rule)}
+.tb .meta div:nth-last-child(-n+2){border-bottom:none}
+.tb .sub{color:var(--muted);margin:8px 0 0;max-width:60ch}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:0 0 28px}
+.spec div{background:var(--paper);padding:10px 12px}
+.spec b{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:3px}
+.spec span{font-size:14px}
+
+section{margin:0 0 40px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+figure.sch{margin:16px 0 22px;border:1px solid var(--rule);background:var(--paper)}
+figure.sch .scroll{overflow-x:auto;padding:14px 12px 6px}
+figure.sch svg{display:block;width:100%;height:auto;min-width:640px;color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+figure.sch figcaption{padding:10px 16px 12px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted);max-width:none}
+figure.sch figcaption b{color:var(--ink);font-weight:600}
+figure.sch img{display:block;width:100%;height:auto;min-width:640px;background:#F5F4EF}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
+.dl a{display:inline-block;padding:7px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--paper);text-decoration:none;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+
+/* SVG parts */
+svg .w{stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .au{stroke:var(--au);stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .ct{stroke:var(--ctrl);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .ds{stroke-dasharray:5 4}
+svg .box{fill:var(--paper);stroke:currentColor;stroke-width:1.5}
+svg .part{fill:var(--paper);stroke:currentColor;stroke-width:1.5}
+svg .blk{fill:var(--soft);stroke:currentColor;stroke-width:1.5}
+svg .dot{fill:currentColor;stroke:none}
+svg .dotau{fill:var(--au);stroke:none}
+svg .dotct{fill:var(--ctrl);stroke:none}
+svg text{fill:currentColor;font-size:12px}
+svg .pn{font-size:11px}
+svg .t{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:12.5px;font-weight:600}
+svg .s{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:11px;fill:var(--muted)}
+svg .ref{font-size:11px;fill:var(--muted)}
+svg .net{font-size:12px;font-weight:600;fill:var(--au)}
+svg .netc{font-size:12px;font-weight:600;fill:var(--ctrl)}
+svg .netp{font-size:12px;font-weight:600;fill:var(--pwr)}
+svg .mk-au{fill:var(--au)}
+svg .mk-ct{fill:var(--ctrl)}
+svg .mk-i{fill:currentColor}
+svg .pl{fill:var(--paper);stroke:currentColor;stroke-width:1.5}
+
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0 18px;background:var(--paper)}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--ink)}
+td.m,th.m{font-family:"IBM Plex Mono",monospace;font-size:12.5px;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",monospace;font-size:12.5px;white-space:nowrap}
+th.n{text-align:right}
+.tscroll{overflow-x:auto}
+tr.grp td{background:var(--soft);font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:5px 10px}
+tfoot td{font-weight:600;border-bottom:none;border-top:1.5px solid var(--ink)}
+ul{padding-left:20px;margin:0 0 12px}
+li{margin:0 0 6px}
+.note{border-left:3px solid var(--au);padding:8px 14px;background:var(--paper);margin:12px 0 16px;max-width:70ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:720px){.two{grid-template-columns:1fr}.tb{grid-template-columns:1fr}.tb .main{border-right:none;border-bottom:1.5px solid var(--ink)}}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:0 16px 10px}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid currentColor;vertical-align:middle;margin-right:6px}
+.legend .la{color:var(--au)} .legend .lc{color:var(--ctrl)} .legend .lp{color:var(--pwr)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="tb">
+  <div class="main">
+    <h1>Ghost Fader Looper</h1>
+    <p class="sub">The two-board stack with a Daisy Seed3 on the control board. It records the inputs and plays loops back into the outputs; the live signal never leaves the analog path. A design variant, drawn and laid out but not built. <a href="index.html">← Ghost Fader rev D</a></p>
+  </div>
+  <div class="meta">
+    <div>Sheet set</div><div>1 input · 2 matrix · 3 output · 4 USB MIDI bridge · 5 power · 6 looper · 7 board link</div>
+    <div>Revision</div><div>D-L1 · 2026-12-09 · schematic and boards only, no firmware yet</div>
+    <div>Signal level</div><div>+4 dBu nominal, +22 dBu peak, as rev D</div>
+    <div>Rails</div><div>USB 5 V → isolated ±12 V analog (PS1) and isolated 5 V for the Seed3 (PS2)</div>
+  </div>
+</div>
+
+<div class="spec">
+  <div><b>Pass-through</b><span>Unchanged analog path: receiver → PGA2310 → summer → driver. No converter in it</span></div>
+  <div><b>Record</b><span>Taken before the faders, from the receiver outputs, 15 dB down into the codec</span></div>
+  <div><b>Playback</b><span>Added after the faders as a third input on each summer, through a relay that is open-circuit to the codec at power-up</span></div>
+  <div><b>Looper</b><span>Daisy Seed3: STM32H750, 64 MB SDRAM, 32-bit codec. About 2 min 50 s of stereo at 48 kHz / 32-bit float in RAM; microSD header for more</span></div>
+  <div><b>Control</b><span>USB MIDI on the XIAO, passed as serial MIDI across the isolator. The Seed3 runs the looper and the volume / pan</span></div>
+  <div><b>Power</b><span>USB bus power, estimated 0.6 to 0.65 A at 5 V: more than a USB 2.0 port must supply</span></div>
+  <div><b>Boards</b><span>Two, 150 × 38 mm each, on M3 × 20 mm standoffs, joined by a 20-way ribbon</span></div>
+</div>
+
+<section>
+  <div class="eyebrow">What changes from rev D</div>
+  <div class="prose">
+    <p>Rev D is kept as it is; this is a separate schematic (<code>ghost-fader-looper.kicad_sch</code>) and a separate pair of boards. The audio path on the main board is the rev D path with two resistors added and two changed.</p>
+    <ul>
+      <li><b>Record tap.</b> L_SE and R_SE, the THAT 1246 outputs, also go up the ribbon to U12 (OPA1642), an inverting stage with a gain of 3k6 / 20k = 0.18. Receiver clipping lands on codec full scale and +4 dBu sits near −20 dBFS. The tap is before the PGA2310s, so a loop records at full level whatever the faders are doing. It adds a 20 kΩ load to each receiver output and nothing else to the direct path.</li>
+      <li><b>Loop return.</b> The codec outputs go through U13 (OPA1642, gain 56k / 10k = 5.6) and the relay K1, then down the ribbon as LOOP_L / LOOP_R into a third 10 kΩ input on each summer (R18, R19). R5 and R9 change from 10k to 20k so the summer's gain goes from 2 to 3 and each input still comes out at unity. The summer's noise gain rises with it, from 2 to 3: the one cost to the direct path.</li>
+      <li><b>Loop level.</b> 0 dBFS out is +23 dBu at the output jacks. Using the Seed3 datasheet's full-scale figures (3.6 Vpp in, 1 Vrms out) a loop returns about 2 dB below the level it was recorded at; the firmware makes that up digitally. Both buffer stages invert, so polarity is preserved.</li>
+      <li><b>Relay, not a switch IC.</b> K1 (Omron G6K-2P, 5 V) released grounds LOOP_L / LOOP_R: with no power, while the Seed3 boots, or with LOOP_EN low, the codec cannot reach the outputs and the summers still see three 10 kΩ inputs. The Seed3 pulls it in (D0, through Q1) once its outputs are settled.</li>
+      <li><b>Who drives what.</b> The Seed3 sits on the audio ground and drives the PGA2310 SPI bus and /MUTE directly at 3.3 V (the PGA2310's logic-high threshold is 2.0 V) and reads the plug-sense lines. The XIAO stays on the USB ground as a USB-MIDI to serial-MIDI bridge, so the isolator shrinks from the six-channel ISO7762F to a two-channel ISO7721D: one line each way at 31.25 kbaud.</li>
+      <li><b>Second DC-DC.</b> PS2, a Traco TBA 2-0511, makes an isolated 5 V for the Seed3 VIN and the relay coil through a 10 µH / 100 µF filter, so the digital current stays off the ±12 V rails.</li>
+    </ul>
+  </div>
+  <pre>live:   IN ─ THAT1246 ─┬─ PGA2310 matrix ─┬─ summer (×3 of 1/3) ─ THAT1646 ─ OUT
+                       │                  │
+record:                └─ U12 ×0.18 ─ Seed3 codec in
+play:                     Seed3 codec out ─ U13 ×5.6 ─ K1 ─┘ (third summer input)</pre>
+  <div class="note prose"><b>Before plugging a cable into the Seed3.</b> Its own USB-C is on the audio ground. Connected to a computer while the box is in use it bridges the isolation barrier, and the hum rev D removed comes back. It is for flashing on the bench only; the board says so in silkscreen.</div>
+</section>
+
+<section>
+  <div class="eyebrow">Power budget</div>
+  <div class="prose">
+    <p>These are estimates. The Seed3 datasheet gives no supply current; 150 to 200 mA is assumed.</p>
+  </div>
+  <div class="tscroll"><table>
+    <thead><tr><th>Load</th><th>At 5 V USB</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>XIAO RP2040, LED, isolator side 1</td><td class="m">≈ 35 mA</td><td>As rev D</td></tr>
+      <tr><td>PS1, ±12 V analog</td><td class="m">≈ 330 mA</td><td>Rev D load plus two OPA1642</td></tr>
+      <tr><td>PS2, Seed3 and relay</td><td class="m">≈ 230–290 mA</td><td>Seed3 150–200 mA and 21 mA coil, through the converter's efficiency</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="m">≈ 0.6–0.65 A</td><td>Over the 500 mA of a USB 2.0 port. Use a USB 3 or USB-C port or a powered hub, and measure before trusting it</td></tr></tfoot>
+  </table></div>
+  <div class="prose"><p>All of it passes through the XIAO's USB connector and 5 V pin. Whether the XIAO's 5 V path is good for 0.65 A has not been checked and should be before a build; the fallback is a separate USB-C power inlet on the USB island.</p></div>
+</section>
+
+<section>
+  <div class="eyebrow">Daisy Seed3 pins</div>
+  <div class="tscroll"><table>
+    <thead><tr><th>Pin</th><th>Seed3</th><th>Net</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td class="m">1</td><td class="m">D0</td><td class="m">LOOP_EN</td><td>High pulls in K1 and connects playback</td></tr>
+      <tr><td class="m">2–7</td><td class="m">D1–D6</td><td class="m">SD_D3, D2, D1, D0, CMD, CK</td><td>SDMMC1 to J7, a header for a microSD breakout. Optional</td></tr>
+      <tr><td class="m">8</td><td class="m">D7</td><td class="m">/CS</td><td>PGA2310 chip select</td></tr>
+      <tr><td class="m">9</td><td class="m">D8</td><td class="m">SCLK</td><td>PGA2310 clock</td></tr>
+      <tr><td class="m">10</td><td class="m">D9</td><td class="m">/MUTE</td><td>PGA2310 hard mute, pulled down by R15 so the box powers up silent</td></tr>
+      <tr><td class="m">11</td><td class="m">D10</td><td class="m">SDI</td><td>PGA2310 data</td></tr>
+      <tr><td class="m">12, 13</td><td class="m">D11, D12</td><td class="m">SENSE_L, SENSE_R</td><td>Plug sense, pulled up to +5VA (both pins are 5 V tolerant)</td></tr>
+      <tr><td class="m">16, 17</td><td class="m">AUDIO IN L, R</td><td class="m">AIN_L, AIN_R</td><td>From U12 through 1 kΩ</td></tr>
+      <tr><td class="m">18, 19</td><td class="m">AUDIO OUT L, R</td><td class="m">AOUT_L, AOUT_R</td><td>To U13 through 10 µF non-polar</td></tr>
+      <tr><td class="m">36, 37</td><td class="m">D29, D30</td><td class="m">MIDI_TX, MIDI_RX</td><td>USART1 to and from the XIAO through U8. These two also carry the module's USB HS data, which this design does not use</td></tr>
+      <tr><td class="m">38</td><td class="m">+3V3D</td><td class="m">3V3D</td><td>Isolator side 2 and the SD header</td></tr>
+      <tr><td class="m">39</td><td class="m">VIN</td><td class="m">VIN_5V</td><td>From PS2</td></tr>
+      <tr><td class="m">20, 40</td><td class="m">AGND, DGND</td><td class="m">GND</td><td>Both to the audio ground</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose"><p>Board link J5 / J6, 20-way. Odd pins are rails and grounds: 1 +12V, 5 −12V, 9 +5VA, and 3, 7, 11, 13, 15, 17, 19 ground. Even pins are the signals: 2 SCLK, 4 SDI, 6 /CS, 8 /MUTE, 10 SENSE_L, 12 SENSE_R, 14 L_SE, 16 R_SE, 18 LOOP_L, 20 LOOP_R. In the ribbon every signal wire lies between two ground or rail wires. This is not the rev D stack's 12-way pinout.</p></div>
+</section>
+
+<section>
+  <div class="eyebrow">Boards · main 150 × 38 mm + control 150 × 38 mm</div>
+  <div class="prose">
+    <p>The <b>main board</b> is the stack's main board with a 20-way J5 where the 12-way one was, R18 / R19 standing upright beside the summer, and the same four standoff holes. The <b>control board</b> is now the same size and sits directly above it, all four edges flush. From the right: the USB ground island with the XIAO's USB-C at the rear edge; the 2 mm gap, straddled by C45, PS1, PS2, U8 and R17; the rail filters and 78L05; a slot the ribbon comes up through; J6; then the Seed3 along the front edge on two socket strips, with the relay, its diode and resistor and the plug-sense pull-ups on the board underneath it, with its audio pins at the left end, beside the record and playback buffers and as far from the converters as the board allows.</p>
+    <p>The standoffs are M3 × 20 mm, not 15: this control board reaches over the jack bodies at both ends, and the height of the NRJ6HF jack could not be found in a datasheet. <b>Measure a jack before ordering standoffs.</b> The ribbon leaves J5 toward the output end, comes up through the slot and folds back into J6.</p>
+  </div>
+  <div class="dl">
+    <a href="https://github.com/chris-albert/ghost-fader/raw/main/hardware/ghost-fader-looper-main-gerbers.zip">Main board gerbers + drill (zip)</a>
+    <a href="https://github.com/chris-albert/ghost-fader/raw/main/hardware/ghost-fader-looper-control-gerbers.zip">Control board gerbers + drill (zip)</a>
+    <a href="https://github.com/chris-albert/ghost-fader/blob/main/hardware/kicad/ghost-fader-looper-main.kicad_pcb">Main board KiCad file</a>
+    <a href="https://github.com/chris-albert/ghost-fader/blob/main/hardware/kicad/ghost-fader-looper-control.kicad_pcb">Control board KiCad file</a>
+  </div>
+  <figure class="sch"><div class="scroll"><img src="pcb-looper/control-top.png" alt="Top of the looper control board, 150 by 38 mm: two op-amp buffers and their resistors at the left end, the 40-pin Daisy Seed3 footprint along the front edge, the SD header, relay and 20-way link header, a ribbon slot, rail filters, two DC-DC converters and the isolator across a vertical gap, and the XIAO RP2040 on the USB ground island at the right." loading="lazy"></div><figcaption><b>Control board, top.</b> U13 and U12 with their resistors at the left, U11 (Seed3) along the front with K1 inside its outline, J7, J6, the ribbon slot, the power block, PS1 / PS2 / U8 across the gap, and the XIAO island on the right.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="pcb-looper/control-bottom.png" alt="Bottom of the looper control board, mirrored: audio ground pour and USB ground pour either side of the 2 mm gap." loading="lazy"></div><figcaption><b>Control board, bottom.</b> The two pours and the gap between them.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="pcb-looper/main-top.png" alt="Top of the looper main board, 150 by 38 mm: output jacks at the left end, drivers and summer, coupling caps with two upright resistors below them, two PGA2310s, the 20-way link header, receivers, bulk caps and input jacks at the right end." loading="lazy"></div><figcaption><b>Main board, top.</b> As the stack main board, with the 2 × 10 J5 and R18 / R19 by the front standoff.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="pcb-looper/main-bottom.png" alt="Bottom of the looper main board, mirrored: one audio ground pour." loading="lazy"></div><figcaption><b>Main board, bottom.</b> One audio ground pour, no split.</figcaption></figure>
+</section>
+
+<section>
+  <div class="eyebrow">Schematic</div>
+  <div class="dl">
+    <a href="schematic/ghost-fader-looper-schematic.pdf">All sheets (PDF)</a>
+    <a href="schematic/looper-sheet0-root.svg">0 root</a>
+    <a href="schematic/looper-sheet1-input.svg">1 input</a>
+    <a href="schematic/looper-sheet2-matrix.svg">2 matrix</a>
+    <a href="schematic/looper-sheet3-output.svg">3 output</a>
+    <a href="schematic/looper-sheet4-control.svg">4 USB MIDI bridge</a>
+    <a href="schematic/looper-sheet5-power.svg">5 power</a>
+    <a href="schematic/looper-sheet6-seed.svg">6 looper</a>
+    <a href="schematic/looper-sheet7-link.svg">7 board link</a>
+  </div>
+  <figure class="sch"><div class="scroll"><img src="schematic/looper-sheet6-seed.svg" alt="Sheet 6: the Daisy Seed3 in the middle, the record buffer U12 on the left fed from L_SE and R_SE, the playback buffer U13 on the right, the loop relay K1 with its transistor driver below it, and the SD header J7." loading="lazy"></div><figcaption><b>Sheet 6, looper.</b> U11 Seed3, U12 record, U13 playback, K1 with Q1 / D1, J7.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="schematic/looper-sheet2-matrix.svg" alt="Sheet 2: the two PGA2310s and the OPA2134 summers, each summer now with a third 10 k input from LOOP_L or LOOP_R." loading="lazy"></div><figcaption><b>Sheet 2, matrix.</b> R18 / R19 bring the loop return into the summers; R5 / R9 are 20k.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="schematic/looper-sheet4-control.svg" alt="Sheet 4: the XIAO RP2040 with LED and DIP switch, and the ISO7721D carrying one serial line each way." loading="lazy"></div><figcaption><b>Sheet 4, USB MIDI bridge.</b> XIAO D6 / D7 through U8 to the Seed3.</figcaption></figure>
+</section>
+
+<section>
+  <div class="eyebrow">Parts added or changed</div>
+  <div class="tscroll"><table>
+    <thead><tr><th>Ref</th><th>Part</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="m">U11</td><td>Electrosmith Daisy Seed3</td><td>On two 1 × 20 sockets, 15.24 mm apart. It must be socketed (8.5 mm sockets): K1, D1, R30, R1 and R14 sit on the board under it</td></tr>
+      <tr><td class="m">U12, U13</td><td>OPA1642AID, SOIC-8</td><td>Record and playback buffers</td></tr>
+      <tr><td class="m">U8</td><td>ISO7721D, SOIC-8</td><td>Replaces the ISO7762F</td></tr>
+      <tr><td class="m">PS2</td><td>Traco TBA 2-0511</td><td>Isolated 5 V, 400 mA</td></tr>
+      <tr><td class="m">K1</td><td>Omron G6K-2P, 5 V coil</td><td>Loop-return relay</td></tr>
+      <tr><td class="m">Q1, D1, R30</td><td>2N3904, 1N4148, 4k7</td><td>Relay driver</td></tr>
+      <tr><td class="m">L3, C46</td><td>10 µH, 100 µF</td><td>Seed3 supply filter</td></tr>
+      <tr><td class="m">R20–R29</td><td>20k, 3k6, 1k; 10k, 56k (1 %)</td><td>Buffer gains</td></tr>
+      <tr><td class="m">C47, C48, C50, C52</td><td>1 nF, 68 pF C0G</td><td>Buffer bandwidth, about 44 kHz</td></tr>
+      <tr><td class="m">C49, C51</td><td>10 µF non-polar</td><td>Codec output coupling</td></tr>
+      <tr><td class="m">C53–C56</td><td>100 nF</td><td>Op-amp bypass</td></tr>
+      <tr><td class="m">R18, R19</td><td>10k, upright</td><td>Loop inputs on the summers (main board)</td></tr>
+      <tr><td class="m">R5, R9</td><td>20k, were 10k</td><td>Summer gain 2 → 3</td></tr>
+      <tr><td class="m">J5, J6</td><td>2 × 10 box header, 20-way ribbon</td><td>Were 2 × 6</td></tr>
+      <tr><td class="m">J7</td><td>1 × 8 pin header</td><td>microSD breakout, optional</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="eyebrow">What is checked and what is not</div>
+  <div class="prose">
+    <ul>
+      <li><b>Checked.</b> KiCad ERC on the schematic: no violations. The netlist against a hand-written table of every net and pin (<code>tools/check_looper.py</code>). Both boards routed: no unconnected nets, no copper violations, and each matches the schematic apart from the other board's parts. The control board's silkscreen has cosmetic overlaps among the small parts at its left end. No copper in the isolation gap (<code>tools/check_gap.py</code>).</li>
+      <li><b>Not checked.</b> Nothing has been built or measured. The supply currents are estimates. The jack height and so the standoff length. The XIAO's 5 V path at 0.65 A. The relay's pinout was taken from the KiCad symbol and footprint and should be compared with the Omron datasheet, and its 5.2 mm height checked against the space under the socketed Seed3. The PGA2310 at 3.3 V logic rests on its 2.0 V threshold, not on a stated 3.3 V rating.</li>
+      <li><b>Firmware.</b> None is written. The Seed3 needs a looper (record, play, stop, erase, overdub from MIDI), the PGA2310 driver and MIDI map from rev D, and the relay sequencing; the XIAO needs a USB-MIDI to serial bridge.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
