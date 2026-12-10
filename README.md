@@ -181,6 +181,8 @@ Boards: `ghost-fader-looper-main.kicad_pcb` and `ghost-fader-looper-control.kica
 
 Both boards: 0 unconnected, no copper violations, parity against `ghost-fader-looper.kicad_sch` lists only the other board's footprints. The control board is tight around the ribbon slot: Freerouting is not repeatable on it and usually leaves one connection open, which `tools/finish_route.py` (a small maze router) completes; the committed board was finished that way (R_SE). Its silkscreen has cosmetic overlaps among the small parts at the left end.
 
+Cost: the looper adds about $57 of parts to the two-board stack (Seed3 34.99, two OPA1642 5.00, TBA 2-0511 4.50, G6K-2P 3.50, ISO7721D 2.50, sockets, headers, ribbon and small parts) and drops about $7 (ISO7762F, 2x6 headers, 12-way ribbon), so about $163 per unit against the stack's $112. Board cost is assumed unchanged although the control board is twice as long. The priced list is on `docs/looper.html`.
+
 No firmware exists for either processor. Nothing has been built or measured.
 
 ```

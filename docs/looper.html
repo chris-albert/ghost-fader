@@ -232,25 +232,35 @@ play:                     Seed3 codec out ─ U13 ×5.6 ─ K1 ─┘ (third sum
 
 <section>
   <div class="eyebrow">Parts added or changed</div>
+  <div class="prose"><p>Prices are approximate single-piece USD, in the same spirit as the <a href="index.html">rev D parts list</a>; the Seed3, op-amps, isolator, converter and relay were looked up in December 2026, the small parts use rev D's figures.</p></div>
   <div class="tscroll"><table>
-    <thead><tr><th>Ref</th><th>Part</th><th>Notes</th></tr></thead>
+    <thead><tr><th class="m">Ref</th><th class="n">Qty</th><th>Part</th><th class="n">≈ $ ea</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td class="m">U11</td><td>Electrosmith Daisy Seed3</td><td>On two 1 × 20 sockets, 15.24 mm apart. It must be socketed (8.5 mm sockets): K1, D1, R30, R1 and R14 sit on the board under it</td></tr>
-      <tr><td class="m">U12, U13</td><td>OPA1642AID, SOIC-8</td><td>Record and playback buffers</td></tr>
-      <tr><td class="m">U8</td><td>ISO7721D, SOIC-8</td><td>Replaces the ISO7762F</td></tr>
-      <tr><td class="m">PS2</td><td>Traco TBA 2-0511</td><td>Isolated 5 V, 400 mA</td></tr>
-      <tr><td class="m">K1</td><td>Omron G6K-2P, 5 V coil</td><td>Loop-return relay</td></tr>
-      <tr><td class="m">Q1, D1, R30</td><td>2N3904, 1N4148, 4k7</td><td>Relay driver</td></tr>
-      <tr><td class="m">L3, C46</td><td>10 µH, 100 µF</td><td>Seed3 supply filter</td></tr>
-      <tr><td class="m">R20–R29</td><td>20k, 3k6, 1k; 10k, 56k (1 %)</td><td>Buffer gains</td></tr>
-      <tr><td class="m">C47, C48, C50, C52</td><td>1 nF, 68 pF C0G</td><td>Buffer bandwidth, about 44 kHz</td></tr>
-      <tr><td class="m">C49, C51</td><td>10 µF non-polar</td><td>Codec output coupling</td></tr>
-      <tr><td class="m">C53–C56</td><td>100 nF</td><td>Op-amp bypass</td></tr>
-      <tr><td class="m">R18, R19</td><td>10k, upright</td><td>Loop inputs on the summers (main board)</td></tr>
-      <tr><td class="m">R5, R9</td><td>20k, were 10k</td><td>Summer gain 2 → 3</td></tr>
-      <tr><td class="m">J5, J6</td><td>2 × 10 box header, 20-way ribbon</td><td>Were 2 × 6</td></tr>
-      <tr><td class="m">J7</td><td>1 × 8 pin header</td><td>microSD breakout, optional</td></tr>
+      <tr><td class="m">U11</td><td class="n">1</td><td>Electrosmith Daisy Seed3, 65 MB</td><td class="n">34.99</td><td>Daisy store price since 1 Nov 2026. It must be socketed (8.5 mm sockets): K1, D1, R30, R1 and R14 sit on the board under it</td></tr>
+      <tr><td class="m">U11 sockets</td><td class="n">2</td><td>1 × 20 socket strip, 2.54 mm, 8.5 mm tall</td><td class="n">0.50</td><td>15.24 mm apart</td></tr>
+      <tr><td class="m">U12, U13</td><td class="n">2</td><td>TI OPA1642AID, SOIC-8</td><td class="n">2.50</td><td>Record and playback buffers</td></tr>
+      <tr><td class="m">U8</td><td class="n">1</td><td>TI ISO7721D, SOIC-8</td><td class="n">2.50</td><td>Replaces the ISO7762F (4.50)</td></tr>
+      <tr><td class="m">PS2</td><td class="n">1</td><td>Traco TBA 2-0511</td><td class="n">4.50</td><td>Isolated 5 V, 400 mA</td></tr>
+      <tr><td class="m">K1</td><td class="n">1</td><td>Omron G6K-2P, 5 V coil</td><td class="n">3.50</td><td>Loop-return relay</td></tr>
+      <tr><td class="m">Q1, D1, R30</td><td class="n">3</td><td>2N3904, 1N4148, 4k7</td><td class="n">0.07</td><td>Relay driver</td></tr>
+      <tr><td class="m">L3</td><td class="n">1</td><td>10 µH, ≥ 300 mA</td><td class="n">0.40</td><td>Seed3 supply filter</td></tr>
+      <tr><td class="m">C46</td><td class="n">1</td><td>100 µF 25 V</td><td class="n">0.25</td><td>Seed3 supply filter</td></tr>
+      <tr><td class="m">R20–R29</td><td class="n">10</td><td>20k, 3k6, 1k; 10k, 56k (1 %)</td><td class="n">0.05</td><td>Buffer gains</td></tr>
+      <tr><td class="m">C47, C48, C50, C52</td><td class="n">4</td><td>1 nF, 68 pF C0G</td><td class="n">0.10</td><td>Buffer bandwidth, about 44 kHz</td></tr>
+      <tr><td class="m">C49, C51</td><td class="n">2</td><td>10 µF non-polar</td><td class="n">0.40</td><td>Codec output coupling</td></tr>
+      <tr><td class="m">C53–C56</td><td class="n">4</td><td>100 nF X7R</td><td class="n">0.05</td><td>Op-amp bypass</td></tr>
+      <tr><td class="m">R18, R19</td><td class="n">2</td><td>10k 1 %, upright</td><td class="n">0.05</td><td>Loop inputs on the summers (main board)</td></tr>
+      <tr><td class="m">R5, R9</td><td class="n">2</td><td>20k 1 %, were 10k</td><td class="n">0.05</td><td>Summer gain 2 → 3. No added cost</td></tr>
+      <tr><td class="m">J5, J6</td><td class="n">2</td><td>2 × 10 box header</td><td class="n">0.40</td><td>Replace the 2 × 6 headers (0.30 each)</td></tr>
+      <tr><td class="m">RIBBON</td><td class="n">1</td><td>20-way IDC ribbon, sockets both ends, about 60 mm</td><td class="n">2.00</td><td>Replaces the 12-way ribbon (1.50)</td></tr>
+      <tr><td class="m">STANDOFF</td><td class="n">4</td><td>M3 × 20 mm standoff</td><td class="n">1.50</td><td>Replace the 15 mm ones, same price</td></tr>
+      <tr><td class="m">J7</td><td class="n">1</td><td>1 × 8 pin header</td><td class="n">0.20</td><td>microSD breakout, optional; the breakout itself (about 3) is not counted</td></tr>
     </tbody>
+    <tfoot>
+      <tr><td colspan="3">Added by the looper</td><td class="n">≈ 57</td><td>Everything above except the R5 / R9 value change, the standoffs and the optional SD breakout</td></tr>
+      <tr><td colspan="3">No longer needed from the stack</td><td class="n">≈ −7</td><td>ISO7762F, two 2 × 6 headers, 12-way ribbon</td></tr>
+      <tr><td colspan="3">Estimated total, one looper at single-piece prices</td><td class="n">≈ 163</td><td>The two-board stack's ≈ 112 plus the net ≈ 51. The control board is twice the stack's length; board cost is assumed unchanged</td></tr>
+    </tfoot>
   </table></div>
 </section>
 
