@@ -195,6 +195,19 @@ play:                     Seed3 codec out ─ U13 ×5.6 ─ K1 ─┘ (third sum
 </section>
 
 <section>
+  <div class="eyebrow">MIDI map (proposed)</div>
+  <div class="tscroll"><table>
+    <thead><tr><th class="m">CC</th><th>Function</th><th>Mapping</th></tr></thead>
+    <tbody>
+      <tr><td class="m">7, 10, 14, 15, 85, 120</td><td>Live volume, pan, trims, mono sum, mute</td><td>As rev D. These set the PGA2310s, so they act on the live signal only</td></tr>
+      <tr><td class="m">20</td><td>Loop volume</td><td>127 = 0 dB (the loop comes back at the level it was recorded), 0 = mute, 40·log10(v/127) dB between</td></tr>
+      <tr><td class="m">21</td><td>Loop pan</td><td>64 = center. Mono loop: constant-power pan. Stereo loop: balance, center is 0 dB both sides</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose"><p>Loop volume and pan are gains in the Seed3 firmware, applied before its DAC; no hardware is involved. The loop return joins the summers after the PGA2310s, so the loop and the live signal are set independently. The playback path's noise does not fall with the loop, so a loop turned far down has less signal-to-noise than the live path at the same setting; by how much is not measured. CC 20 and 21 act on the whole loop mix. Controls for separate loops, and for record, play, stop, erase and overdub, are not assigned yet.</p></div>
+</section>
+
+<section>
   <div class="eyebrow">Boards · main 150 × 38 mm + control 150 × 38 mm</div>
   <div class="prose">
     <p>The <b>main board</b> is the stack's main board with a 20-way J5 where the 12-way one was, R18 / R19 standing upright beside the summer, and the same four standoff holes. The <b>control board</b> is now the same size and sits directly above it, all four edges flush. From the right: the USB ground island with the XIAO's USB-C at the rear edge; the 2 mm gap, straddled by C45, PS1, PS2, U8 and R17; the rail filters and 78L05; a slot the ribbon comes up through; J6; then the Seed3 along the front edge on two socket strips, with the relay, its diode and resistor and the plug-sense pull-ups on the board underneath it, with its audio pins at the left end, beside the record and playback buffers and as far from the converters as the board allows.</p>
@@ -270,7 +283,7 @@ play:                     Seed3 codec out ─ U13 ×5.6 ─ K1 ─┘ (third sum
     <ul>
       <li><b>Checked.</b> KiCad ERC on the schematic: no violations. The netlist against a hand-written table of every net and pin (<code>tools/check_looper.py</code>). Both boards routed: no unconnected nets, no copper violations, and each matches the schematic apart from the other board's parts. The control board's silkscreen has cosmetic overlaps among the small parts at its left end. No copper in the isolation gap (<code>tools/check_gap.py</code>).</li>
       <li><b>Not checked.</b> Nothing has been built or measured. The supply currents are estimates. The jack height and so the standoff length. The XIAO's 5 V path at 0.65 A. The relay's pinout was taken from the KiCad symbol and footprint and should be compared with the Omron datasheet, and its 5.2 mm height checked against the space under the socketed Seed3. The PGA2310 at 3.3 V logic rests on its 2.0 V threshold, not on a stated 3.3 V rating.</li>
-      <li><b>Firmware.</b> None is written. The Seed3 needs a looper (record, play, stop, erase, overdub from MIDI), the PGA2310 driver and MIDI map from rev D, and the relay sequencing; the XIAO needs a USB-MIDI to serial bridge.</li>
+      <li><b>Firmware.</b> None is written. The Seed3 needs a looper (record, play, stop, erase, overdub from MIDI), the PGA2310 driver and MIDI map from rev D, the loop volume and pan, and the relay sequencing; the XIAO needs a USB-MIDI to serial bridge.</li>
     </ul>
   </div>
 </section>
