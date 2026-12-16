@@ -181,6 +181,15 @@ Boards: `ghost-fader-looper-main.kicad_pcb` and `ghost-fader-looper-control.kica
 
 Both boards: 0 unconnected, no copper violations, parity against `ghost-fader-looper.kicad_sch` lists only the other board's footprints. The control board is tight around the ribbon slot: Freerouting is not repeatable on it and usually leaves one connection open, which `tools/finish_route.py` (a small maze router) completes; the committed board was finished that way (R_SE). Its silkscreen has cosmetic overlaps among the small parts at the left end.
 
+MIDI (proposed): the rev D map is unchanged and acts on the live signal only. Two more controllers set the loop, as gains in the Seed3 firmware before its DAC, so no hardware is involved and the loop and live levels are independent:
+
+| CC | Function |
+|---|---|
+| 20 | Loop volume, 127 = 0 dB (level as recorded), 40*log10(v/127) dB |
+| 21 | Loop pan (mono loop: constant power; stereo loop: balance) |
+
+They act on the whole loop mix. Per-loop controls and the transport (record, play, stop, erase, overdub) are not assigned yet. A loop turned far down has less signal-to-noise than the live path, because the playback path's noise does not fall with it; not measured.
+
 Cost: the looper adds about $57 of parts to the two-board stack (Seed3 34.99, two OPA1642 5.00, TBA 2-0511 4.50, G6K-2P 3.50, ISO7721D 2.50, sockets, headers, ribbon and small parts) and drops about $7 (ISO7762F, 2x6 headers, 12-way ribbon), so about $163 per unit against the stack's $112. Board cost is assumed unchanged although the control board is twice as long. The priced list is on `docs/looper.html`.
 
 No firmware exists for either processor. Nothing has been built or measured.
