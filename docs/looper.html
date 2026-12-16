@@ -6,121 +6,13 @@
 <meta name="description" content="Ghost Fader Looper: the two-board stack with a Daisy Seed3 that records and plays loops beside an all-analog pass-through.">
 <title>Ghost Fader Looper</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
-<style>
-:root{
-  --bg:#EDF0F3; --paper:#FFFFFF; --ink:#16212C; --muted:#5D6B79; --rule:#C7D0D9; --soft:#E2E7ED;
-  --au:#C2410C; --ctrl:#1D4ED8; --pwr:#3F6212;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0F151C; --paper:#161E28; --ink:#E3E9EF; --muted:#93A2B1; --rule:#2B3743; --soft:#1E2833;
-    --au:#FB8A4E; --ctrl:#7FAAF7; --pwr:#9BCB5A;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0F151C; --paper:#161E28; --ink:#E3E9EF; --muted:#93A2B1; --rule:#2B3743; --soft:#1E2833;
-  --au:#FB8A4E; --ctrl:#7FAAF7; --pwr:#9BCB5A;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.55}
-.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
-.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
-h1,h2,h3{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;text-wrap:balance;margin:0}
-h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
-h2{font-size:22px;font-weight:700;margin:0 0 6px}
-h3{font-size:16px;font-weight:600;margin:20px 0 6px}
-p{margin:0 0 12px}
-.prose{max-width:70ch}
-a{color:var(--ctrl)}
-code,kbd{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:3px}
-pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;overflow-x:auto;margin:10px 0 16px}
-pre code{background:none;padding:0;font-size:inherit}
-
-/* title block, drawn like a drawing-sheet title block */
-.tb{display:grid;grid-template-columns:1fr auto;border:1.5px solid var(--ink);background:var(--paper);margin-bottom:28px}
-.tb .main{padding:18px 22px;border-right:1.5px solid var(--ink)}
-.tb .meta{display:grid;grid-template-columns:auto auto;gap:0}
-.tb .meta div{padding:8px 14px;border-bottom:1px solid var(--rule);font-family:"IBM Plex Mono",monospace;font-size:12px;white-space:nowrap}
-.tb .meta div:nth-child(odd){color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;border-right:1px solid var(--rule)}
-.tb .meta div:nth-last-child(-n+2){border-bottom:none}
-.tb .sub{color:var(--muted);margin:8px 0 0;max-width:60ch}
-.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:0 0 28px}
-.spec div{background:var(--paper);padding:10px 12px}
-.spec b{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:3px}
-.spec span{font-size:14px}
-
-section{margin:0 0 40px}
-.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.eyebrow::after{content:"";flex:1;height:1px;background:var(--rule)}
-
-figure.sch{margin:16px 0 22px;border:1px solid var(--rule);background:var(--paper)}
-figure.sch .scroll{overflow-x:auto;padding:14px 12px 6px}
-figure.sch svg{display:block;width:100%;height:auto;min-width:640px;color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
-figure.sch figcaption{padding:10px 16px 12px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted);max-width:none}
-figure.sch figcaption b{color:var(--ink);font-weight:600}
-figure.sch img{display:block;width:100%;height:auto;min-width:640px;background:#F5F4EF}
-.dl{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
-.dl a{display:inline-block;padding:7px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--paper);text-decoration:none;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
-
-/* SVG parts */
-svg .w{stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
-svg .au{stroke:var(--au);stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
-svg .ct{stroke:var(--ctrl);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
-svg .ds{stroke-dasharray:5 4}
-svg .box{fill:var(--paper);stroke:currentColor;stroke-width:1.5}
-svg .part{fill:var(--paper);stroke:currentColor;stroke-width:1.5}
-svg .blk{fill:var(--soft);stroke:currentColor;stroke-width:1.5}
-svg .dot{fill:currentColor;stroke:none}
-svg .dotau{fill:var(--au);stroke:none}
-svg .dotct{fill:var(--ctrl);stroke:none}
-svg text{fill:currentColor;font-size:12px}
-svg .pn{font-size:11px}
-svg .t{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:12.5px;font-weight:600}
-svg .s{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:11px;fill:var(--muted)}
-svg .ref{font-size:11px;fill:var(--muted)}
-svg .net{font-size:12px;font-weight:600;fill:var(--au)}
-svg .netc{font-size:12px;font-weight:600;fill:var(--ctrl)}
-svg .netp{font-size:12px;font-weight:600;fill:var(--pwr)}
-svg .mk-au{fill:var(--au)}
-svg .mk-ct{fill:var(--ctrl)}
-svg .mk-i{fill:currentColor}
-svg .pl{fill:var(--paper);stroke:currentColor;stroke-width:1.5}
-
-table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0 18px;background:var(--paper)}
-th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--ink)}
-td.m,th.m{font-family:"IBM Plex Mono",monospace;font-size:12.5px;white-space:nowrap}
-td.n{text-align:right;font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",monospace;font-size:12.5px;white-space:nowrap}
-th.n{text-align:right}
-.tscroll{overflow-x:auto}
-tr.grp td{background:var(--soft);font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:5px 10px}
-tfoot td{font-weight:600;border-bottom:none;border-top:1.5px solid var(--ink)}
-ul{padding-left:20px;margin:0 0 12px}
-li{margin:0 0 6px}
-.note{border-left:3px solid var(--au);padding:8px 14px;background:var(--paper);margin:12px 0 16px;max-width:70ch}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-@media (max-width:720px){.two{grid-template-columns:1fr}.tb{grid-template-columns:1fr}.tb .main{border-right:none;border-bottom:1.5px solid var(--ink)}}
-.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:0 16px 10px}
-.legend i{display:inline-block;width:26px;height:0;border-top:2px solid currentColor;vertical-align:middle;margin-right:6px}
-.legend .la{color:var(--au)} .legend .lc{color:var(--ctrl)} .legend .lp{color:var(--pwr)}
-
-/* variant nav, shared by index.html and looper.html */
-html{scroll-padding-top:60px}
-.vnav{position:sticky;top:0;z-index:1;background:var(--paper);border-bottom:1.5px solid var(--ink)}
-.vnav div{max-width:1040px;margin:0 auto;padding:0 20px;display:flex;overflow-x:auto}
-.vnav a{padding:12px 14px 9px;border-bottom:3px solid transparent;color:var(--muted);text-decoration:none;white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
-.vnav a:hover{color:var(--ink)}
-.vnav a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--au)}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav class="vnav" aria-label="Ghost Fader variants"><div>
   <a href="index.html">Standard</a>
-  <a href="index.html#narrow">Narrow</a>
-  <a href="index.html#stack">Two-board stack</a>
+  <a href="narrow.html">Narrow</a>
+  <a href="stack.html">Two-board stack</a>
   <a href="looper.html" aria-current="page">Looper</a>
 </div></nav>
 <div class="wrap">

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ghost Fader Narrow: the same circuit on one 207 by 38 mm in-line board, inputs on one end and outputs on the other.">
+<title>Ghost Fader Narrow</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="vnav" aria-label="Ghost Fader variants"><div>
+  <a href="index.html">Standard</a>
+  <a href="narrow.html" aria-current="page">Narrow</a>
+  <a href="stack.html">Two-board stack</a>
+  <a href="looper.html">Looper</a>
+</div></nav>
+<div class="wrap">
+
+<div class="tb">
+  <div class="main">
+    <h1>Ghost Fader Narrow</h1>
+    <p class="sub">The standard circuit on one long, narrow board for a signal chain: inputs on the right end, outputs on the left, USB out of the middle of the rear edge.</p>
+  </div>
+  <div class="meta">
+    <div>Revision</div><div>D</div>
+    <div>Board</div><div>207 × 38 mm, 2 layers</div>
+    <div>Schematic</div><div><a href="index.html#full-schematic">sheets 1 to 5</a></div>
+  </div>
+</div>
+
+<div class="spec">
+  <div><b>Jacks</b><span>Two at each end, side by side, 18 mm pitch</span></div>
+  <div><b>Box</b><span>3D-printed, about 40 × 210 mm inside</span></div>
+  <div><b>USB</b><span>USB-C in the middle of the rear edge</span></div>
+  <div><b>Cost</b><span>≈ $106 for one unit, in a printed box</span></div>
+</div>
+
+<section>
+  <div class="eyebrow">Narrow in-line PCB · 2 layers, 207 × 38 mm</div>
+  <div class="prose">
+    <p>An independent board for the <a href="index.html">standard board</a>'s schematic, shaped for a signal chain: inputs on the right end, outputs on the left, USB out of the middle of the rear edge. It is as narrow as two jacks side by side allow (18 mm pitch) plus a little edge clearance; the XIAO lies across the board with its USB-C at the rear edge. It wants a 3D-printed box, about 40 × 210 mm inside with a ledge under the long edges; the four jack nuts hold the board. Parts run in columns along the length: drivers and summer behind the output jacks, the two PGA2310s stacked across the board with their SPI rows facing each other, the isolator, XIAO and switch, DC-DC, 78L05 and filters, receivers behind the input jacks. The USB ground island is a pocket on the rear edge under the XIAO (x 104–141 mm, 29 mm deep); the audio ground wraps under it so the rails and audio can pass from end to end, U8 straddles the pocket's left wall and PS1 its right wall. Same rules as the standard board, DRC clean against the schematic. Placement is a table in <code>tools/build_pcb_narrow.py</code>.</p>
+  </div>
+  <div class="dl">
+    <a href="https://github.com/chris-albert/ghost-fader/raw/main/hardware/ghost-fader-narrow-gerbers.zip">Gerbers + drill (zip)</a>
+    <a href="https://github.com/chris-albert/ghost-fader/blob/main/hardware/kicad/ghost-fader-narrow.kicad_pcb">KiCad board file</a>
+  </div>
+  <figure class="sch"><div class="scroll"><img src="pcb-narrow/top.png" alt="Top of the bare narrow Ghost Fader board, 207 by 38 mm: output jacks stacked on the left end, drivers and summer, two PGA2310 DIPs stacked across the board, XIAO RP2040 across the board with USB-C at the rear edge, DIP switch, DC-DC and filters, receivers, input jacks stacked on the right end." loading="lazy"></div><figcaption><b>Top, bare board.</b> J3/J4 out on the left end, U6/U7 and U5, U3/U4 stacked, U9 XIAO across the board with USB-C at the rear edge, SW1, PS1 and filters, U1/U2, J1/J2 in on the right end.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="pcb-narrow/bottom.png" alt="Bottom of the narrow Ghost Fader board, mirrored: ground pour with routed tracks and jack labels." loading="lazy"></div><figcaption><b>Bottom.</b> Ground pour and the rest of the routing.</figcaption></figure>
+  <div class="note prose"><b>Box.</b> Drill each end wall on the jack centres, 10 and 28 mm from the board's rear edge, at the NRJ6HF bushing height, and slot the rear wall for the USB-C plug (clearance all round, the shell is on the USB ground) with a 3 mm LED hole 107 mm from the left end. Parts come within 1 mm of the long edges, so keep the walls clear above the board.</div>
+</section>
+
+<section>
+  <div class="eyebrow">Shared with the standard board</div>
+  <div class="prose"><p>The circuit is the same, so the <a href="index.html">standard page</a> has the rest: how it works, the <a href="index.html#full-schematic">full schematic</a>, <a href="index.html#levels">level budget</a>, <a href="index.html#midi">MIDI and firmware map</a>, <a href="index.html#parts">parts list</a> and <a href="index.html#build">build order</a>. Leave out the Hammond 1590BB and order this board in place of the 108 × 80 mm one.</p></div>
+</section>
+
+</div>
+</body>
+</html>
