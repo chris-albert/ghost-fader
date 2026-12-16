@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ghost Fader Two-Board Stack: the same circuit split over a 150 by 38 mm main board and a 75 by 38 mm control board above it.">
+<title>Ghost Fader Two-Board Stack</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="vnav" aria-label="Ghost Fader variants"><div>
+  <a href="index.html">Standard</a>
+  <a href="narrow.html">Narrow</a>
+  <a href="stack.html" aria-current="page">Two-board stack</a>
+  <a href="looper.html">Looper</a>
+</div></nav>
+<div class="wrap">
+
+<div class="tb">
+  <div class="main">
+    <h1>Ghost Fader Two-Board Stack</h1>
+    <p class="sub">The standard circuit split over two boards, one above the other, for a shorter in-line box. The jacks and audio path are on the main board; the XIAO, isolator and power are on the control board.</p>
+  </div>
+  <div class="meta">
+    <div>Revision</div><div>D</div>
+    <div>Main board</div><div>150 × 38 mm, 2 layers</div>
+    <div>Control board</div><div>75 × 38 mm, 2 layers</div>
+    <div>Schematic</div><div><a href="schematic/ghost-fader-stack-schematic.pdf">PDF, sheets 1 to 6</a></div>
+  </div>
+</div>
+
+<div class="spec">
+  <div><b>Jacks</b><span>Two at each end, side by side</span></div>
+  <div><b>Box</b><span>About 40 × 152 mm inside, 32 mm tall</span></div>
+  <div><b>Board link</b><span>12-way IDC ribbon, about 50 mm</span></div>
+  <div><b>Cost</b><span>≈ $112 for one unit</span></div>
+</div>
+
+<section>
+  <div class="eyebrow">Two-board stack · main 150 × 38 mm + control 75 × 38 mm</div>
+  <div class="prose">
+    <p>The <a href="narrow.html">narrow board</a> is long because everything sits in one row. This layout splits the same circuit over two boards, one above the other, so the in-line box drops from 207 to 150 mm and the jacks are 57 mm closer together. The <b>main board</b> carries the jacks and the whole audio path: output jacks, drivers and summer, coupling caps, the two PGA2310s stacked across the board, the link header J5 with the plug-sense pull-ups under it, the receivers, the ±12 V bulk caps and the input jacks. It is all audio ground, one pour per layer, no split. The <b>control board</b> sits on four M3 × 15 mm standoffs above it, rear edges flush, its left end 59 mm from the output end: XIAO with its USB-C at the rear edge, LED, DIP switch, ferrite and reservoir, the isolator U8, the DC-DC PS1, the 78L05 and rail filters, and J6. It carries the whole ground barrier, the USB island being its left 37.5 mm with U8, PS1, C45 and R17 straddling the 2 mm gap as on the other boards. A 12-way IDC ribbon about 50 mm long joins J5 and J6 pin for pin (sheet 6): rails and grounds, the four isolated control lines and the two sense lines, all on the audio side of the barrier. Both boards are routed and DRC clean, parity checked against the stack schematic, and the gap check passes. Placement for both is one table in <code>tools/build_pcb_stack.py</code>.</p>
+  </div>
+  <div class="dl">
+    <a href="https://github.com/chris-albert/ghost-fader/raw/main/hardware/ghost-fader-stack-main-gerbers.zip">Main board gerbers + drill (zip)</a>
+    <a href="https://github.com/chris-albert/ghost-fader/raw/main/hardware/ghost-fader-stack-control-gerbers.zip">Control board gerbers + drill (zip)</a>
+    <a href="https://github.com/chris-albert/ghost-fader/blob/main/hardware/kicad/ghost-fader-stack-main.kicad_pcb">Main board KiCad file</a>
+    <a href="https://github.com/chris-albert/ghost-fader/blob/main/hardware/kicad/ghost-fader-stack-control.kicad_pcb">Control board KiCad file</a>
+  </div>
+  <figure class="sch"><div class="scroll"><img src="pcb-stack/main-top.png" alt="Top of the bare main board of the two-board stack, 150 by 38 mm: output jacks on the left end, THAT 1646 drivers and OPA2134 summer, coupling caps, two PGA2310 DIPs stacked across the board, the 2 by 6 link header J5 with R1 and R14 under it, THAT 1246 receivers, three bulk caps between two standoff holes, input jacks on the right end." loading="lazy"></div><figcaption><b>Main board, top.</b> J3/J4 out on the left, U6/U7 and U5, C3–C6, U3/U4, J5 with R14/R1 under it, U1/U2, C42/C41/C43, J1/J2 in on the right. The four dark rings are the standoff holes with their copper keepouts.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="pcb-stack/main-bottom.png" alt="Bottom of the main board of the two-board stack, mirrored: one ground pour with the routed tracks and jack labels." loading="lazy"></div><figcaption><b>Main board, bottom.</b> One audio ground pour; no split on this board.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="pcb-stack/control-top.png" alt="Top of the bare control board of the two-board stack, 75 by 38 mm: XIAO RP2040 with USB-C at the rear edge, LED, DIP switch, reservoir cap and ferrite on the USB ground island at the left, the ISO7762F isolator and TBA 2 DC-DC straddling the vertical gap, rail filters, 78L05 and the 2 by 6 link header J6 on the right." loading="lazy"></div><figcaption><b>Control board, top.</b> U9 XIAO, LED1, SW1, C11, FB1 on the island; U8 and PS1 across the gap with C45 above and R17 below; L1/L2, C12/C13, U10 and J6 on the audio side.</figcaption></figure>
+  <figure class="sch"><div class="scroll"><img src="pcb-stack/control-bottom.png" alt="Bottom of the control board of the two-board stack, mirrored: USB ground pour on one side of the gap, audio ground pour on the other." loading="lazy"></div><figcaption><b>Control board, bottom.</b> The two pours and the 2 mm gap between them.</figcaption></figure>
+  <div class="note prose"><b>Box.</b> About 40 × 152 mm inside and 32 mm tall: the same end-wall jack holes and board ledge as the <a href="narrow.html">narrow box</a>, the USB-C slot and the 3 mm LED hole in the rear wall 16.6 mm higher (LED 32.9 mm from the control board's left end, which is 59 mm from the output end), the DIP switch under the lid. Main-board standoff holes at (67, 3.8), (67, 34), (119.25, 3.8), (119.25, 34) mm from the output end and the rear edge; 15 mm standoffs clear the 11 mm radial caps.</div>
+</section>
+
+<section>
+  <div class="eyebrow">Board link · sheet 6</div>
+  <figure class="sch"><div class="scroll"><img src="schematic/sheet6-link.svg" alt="Sheet 6: two 2 by 6 box headers J5 and J6 on the same twelve nets: the plus and minus 12 V and +5VA rails with grounds, SCLK, SDI, CS, MUTE and the two plug-sense lines." loading="lazy"></div><figcaption><b>Sheet 6 · Board link (two-board stack only).</b> J5 on the main board and J6 on the control board, joined pin for pin by a 12-way ribbon. Lives in the second root <code>ghost-fader-stack.kicad_sch</code>, which shares sheets 1 to 5; <a href="schematic/ghost-fader-stack-schematic.pdf">PDF of that root</a>.</figcaption></figure>
+</section>
+
+<section>
+  <div class="eyebrow">Extra parts</div>
+  <div class="tscroll">
+  <table>
+    <thead><tr><th class="m">Ref</th><th class="n">Qty</th><th>Part</th><th>Description</th><th class="n">≈ $ ea</th><th>Alternates and notes</th></tr></thead>
+    <tbody>
+      <tr><td class="m">J5, J6</td><td class="n">2</td><td class="m">2 × 6 shrouded box header, 2.54 mm</td><td>Board link, one per board</td><td class="n">0.30</td><td>Stock KiCad IDC-Header_2x06 footprint</td></tr>
+      <tr><td class="m">RIBBON</td><td class="n">1</td><td class="m">12-way IDC ribbon, ~50 mm</td><td>J5 to J6, pin for pin</td><td class="n">1.50</td><td>2 × 6 sockets both ends</td></tr>
+      <tr><td class="m">STANDOFF</td><td class="n">4</td><td class="m">M3 × 15 mm, 8 screws</td><td>Control board above the main board</td><td class="n">1.50</td><td>Metal is fine: the holes sit in copper keepouts</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Shared with the standard board</div>
+  <div class="prose"><p>The circuit is the same, so the <a href="index.html">standard page</a> has the rest: how it works, the <a href="index.html#full-schematic">full schematic</a>, <a href="index.html#levels">level budget</a>, <a href="index.html#midi">MIDI and firmware map</a>, <a href="index.html#parts">parts list</a> and <a href="index.html#build">build order</a>. Leave out the Hammond 1590BB and the 108 × 80 mm board, and add the extra parts above.</p></div>
+</section>
+
+</div>
+</body>
+</html>
