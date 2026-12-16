@@ -106,9 +106,26 @@ li{margin:0 0 6px}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:0 16px 10px}
 .legend i{display:inline-block;width:26px;height:0;border-top:2px solid currentColor;vertical-align:middle;margin-right:6px}
 .legend .la{color:var(--au)} .legend .lc{color:var(--ctrl)} .legend .lp{color:var(--pwr)}
+
+/* variant nav, shared by index.html and looper.html */
+html{scroll-padding-top:60px}
+.vnav{position:sticky;top:0;z-index:1;background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.vnav div{max-width:1040px;margin:0 auto;padding:0 20px;display:flex;overflow-x:auto}
+.vnav a{padding:12px 14px 9px;border-bottom:3px solid transparent;color:var(--muted);text-decoration:none;white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.vnav a:hover{color:var(--ink)}
+.vnav a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--au)}
+/* narrow and stack are sections of this page: move the marker to the one picked */
+body:has(#narrow:target,#stack:target) .vnav a[aria-current]{color:var(--muted);font-weight:400;border-bottom-color:transparent}
+body:has(#narrow:target) .vnav a[href$="#narrow"],body:has(#stack:target) .vnav a[href$="#stack"]{color:var(--ink);font-weight:600;border-bottom-color:var(--au)}
 </style>
 </head>
 <body>
+<nav class="vnav" aria-label="Ghost Fader variants"><div>
+  <a href="index.html" aria-current="page">Standard</a>
+  <a href="index.html#narrow">Narrow</a>
+  <a href="index.html#stack">Two-board stack</a>
+  <a href="looper.html">Looper</a>
+</div></nav>
 <div class="wrap">
 
 <div class="tb">
@@ -133,8 +150,6 @@ li{margin:0 0 6px}
   <div><b>Power</b><span>USB bus power only, ≈ 0.3 A at 5 V. No DC jack, no wall adapter, one cable does everything</span></div>
   <div><b>Ground</b><span>Audio ground floats from the computer: ISO7762F on the control lines, isolated DC-DC for power, a 2 mm gap in the pours</span></div>
 </div>
-
-<div class="dl"><a href="looper.html">Looper variant: the two-board stack with a Daisy Seed3 →</a></div>
 
 <section>
   <div class="eyebrow">Sheet 0 · How it works</div>
@@ -813,7 +828,7 @@ li{margin:0 0 6px}
   <div class="note prose"><b>Before ordering.</b> Check the board against your box: the 1590BB is about 112 × 86 mm inside at the base and the lid-screw bosses sit on 103.5 × 78 mm centres, which the notches are sized for. Drill the rear wall on the jack centres (19, 39, 68, 90 mm from the board's left edge) and slot the front wall for the USB-C plug with clearance all round: the connector shell is on the USB ground and must not touch the box. Bond the box to the audio ground with a wire to the PS1 COM pad. LED1 is a 3 mm through-hole part on the left edge near the front corner: bend it out through the left wall, or toward the front panel, or use a light pipe.</div>
 </section>
 
-<section>
+<section id="narrow">
   <div class="eyebrow">Narrow in-line PCB · 2 layers, 207 × 38 mm</div>
   <div class="prose">
     <p>A second, independent board for the same schematic, shaped for a signal chain: inputs on the right end, outputs on the left, USB out of the middle of the rear edge. It is as narrow as two jacks side by side allow (18 mm pitch) plus a little edge clearance; the XIAO lies across the board with its USB-C at the rear edge. It wants a 3D-printed box, about 40 × 210 mm inside with a ledge under the long edges; the four jack nuts hold the board. Parts run in columns along the length: drivers and summer behind the output jacks, the two PGA2310s stacked across the board with their SPI rows facing each other, the isolator, XIAO and switch, DC-DC, 78L05 and filters, receivers behind the input jacks. The USB ground island is a pocket on the rear edge under the XIAO (x 104–141 mm, 29 mm deep); the audio ground wraps under it so the rails and audio can pass from end to end, U8 straddles the pocket's left wall and PS1 its right wall. Same rules as the main board, DRC clean against the schematic. Placement is a table in <code>tools/build_pcb_narrow.py</code>. The 1590BB board above is unchanged.</p>
@@ -827,7 +842,7 @@ li{margin:0 0 6px}
   <div class="note prose"><b>Box.</b> Drill each end wall on the jack centres, 10 and 28 mm from the board's rear edge, at the NRJ6HF bushing height, and slot the rear wall for the USB-C plug (clearance all round, the shell is on the USB ground) with a 3 mm LED hole 107 mm from the left end. Parts come within 1 mm of the long edges, so keep the walls clear above the board.</div>
 </section>
 
-<section>
+<section id="stack">
   <div class="eyebrow">Two-board stack · main 150 × 38 mm + control 75 × 38 mm</div>
   <div class="prose">
     <p>The narrow board is long because everything sits in one row. This layout splits the same circuit over two boards, one above the other, so the in-line box drops from 207 to 150 mm and the jacks are 57 mm closer together. The <b>main board</b> carries the jacks and the whole audio path: output jacks, drivers and summer, coupling caps, the two PGA2310s stacked across the board, the link header J5 with the plug-sense pull-ups under it, the receivers, the ±12 V bulk caps and the input jacks. It is all audio ground, one pour per layer, no split. The <b>control board</b> sits on four M3 × 15 mm standoffs above it, rear edges flush, its left end 59 mm from the output end: XIAO with its USB-C at the rear edge, LED, DIP switch, ferrite and reservoir, the isolator U8, the DC-DC PS1, the 78L05 and rail filters, and J6. It carries the whole ground barrier, the USB island being its left 37.5 mm with U8, PS1, C45 and R17 straddling the 2 mm gap as on the other boards. A 12-way IDC ribbon about 50 mm long joins J5 and J6 pin for pin (sheet 6): rails and grounds, the four isolated control lines and the two sense lines, all on the audio side of the barrier. Both boards are routed and DRC clean, parity checked against the stack schematic, and the gap check passes. Placement for both is one table in <code>tools/build_pcb_stack.py</code>; the other two boards are unchanged.</p>
