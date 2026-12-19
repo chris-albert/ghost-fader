@@ -207,6 +207,24 @@ kicad-cli sch export netlist --format kicadsexpr -o /tmp/gf-looper.net ghost-fad
 <KiCad python3> tools/check_gap.py ghost-fader-looper-control.kicad_pcb 106.5 108.5 right
 ```
 
+## Looper verification
+
+`hardware/kicad/tools/verify/run.sh` runs every automated check on the looper in about three minutes: ERC, the netlist table, DRC and schematic parity on both boards, the isolation gap, and the four below. It needs KiCad 9 and ngspice (`brew install ngspice`); manufacturer models are downloaded into `tools/verify/.cache` on first use and are not in the repository.
+
+- `check_gerbers.py` re-exports all six boards and compares every file with the gerbers folder and the zip. It exists because the looper main board's zip was once an export from before routing, with no tracks or vias.
+- `sim_looper.py` simulates the audio path in ngspice from the exported netlist, with the manufacturers' models for the THAT1246, THAT1646, OPA2134 and OPA1642. The PGA2310 has no published model and is a gain block with its datasheet limits; the codec is ideal. Results: live path -0.15 dB and flat; record tap -21.8 dB, so +22 dBu in is 2.25 Vpp on a 3.6 Vpp input; codec full scale comes out at +23 dBu; a loop returns in phase about 3 dB below the live signal; live path clips at about +25 dBu on +/-12 V rails and +24 dBu on +/-11 V; output noise about -88 dBu (20 Hz to 20 kHz), -86 dBu with the relay in, codec noise not included; no ringing with up to 5 nF of cable on each output leg.
+- `check_stack_3d.py` puts both boards, the jacks, the Seed3, the XIAO and the converters together from KiCad's STEP export and the makers' 3D models and looks for clashes. Nothing touches on 20 mm standoffs: 3 mm between the J5 ribbon connector and the leads under the control board, 5.3 mm over the jacks (12.7 mm tall per Neutrik's drawing), 3.7 mm between the Seed3's underside and the parts beneath it on 8.5 mm sockets.
+- `power_5v.py` estimates the voltage at the converters from the measured track lengths and assumed cable, connector and ferrite resistances. At 0.65 A a 5.0 V port and a 1 m, 24 AWG cable leave 4.75 V against the TBA 2's 4.5 V minimum; a 4.75 V port leaves none, and a 2 m, 28 AWG cable is under 4.5 V on any port. Use a short, thick cable.
+
+What the 3D check found for the build:
+
+- The ribbon slot is 2.5 x 26.5 mm and a 20-way connector is about 6 x 30 mm, so a ready-made cable cannot be fitted. Thread the bare ribbon through the slot, then crimp the second connector.
+- With the ribbon plugged into J6 there are about 10 mm in front of the Seed3's USB-C. Flash the Seed3 out of its sockets or with the ribbon off.
+- Jack hole centres, from the board's rear edge: IN L 11.44, IN R 29.44, OUT L 8.56, OUT R 26.56 mm, 6.5 mm above the top of the main board. The jack's axis is 7.23 mm from its T / R / S pin row, not at the middle of its body, so the centres are not the 10 and 28 mm the placement scripts are named for.
+- The jack flanges are 152.9 mm apart: that is the inside length of the box. Inside height about 41 mm.
+
+None of this replaces a build: converter ripple, hum, crosstalk through the layout, the real supply current and the firmware are not modelled.
+
 ## Notes
 
 - The overview sheets label IC pins by function. The KiCad schematic in `hardware/kicad/` has the real pin numbers and is the one to lay out from.
