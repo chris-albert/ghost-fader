@@ -49,7 +49,7 @@ def pt(x, y): return VECTOR2I(mm(x), mm(y))
 # Jacks: T pad 15.5 mm in from the end, nose out through the end wall; the body face sits 1.45 mm past the board edge.
 def jack_in(c): return (W - 15.5, c - 5.79, 0)     # nose points +x (right end)
 def jack_out(c): return (15.5, c + 5.79, 180)      # nose points -x (left end)
-JY_L, JY_R = 10.0, 28.0                            # jack centres across the board, 18 mm apart
+JY_L, JY_R = 10.0, 28.0                            # jack body centres across the board, 18 mm apart; the hole axis is 1.44 mm further from the T pad row
 PLACE = {
     # right end: inputs. Left end: outputs.
     'J1': jack_in(JY_L), 'J2': jack_in(JY_R), 'J3': jack_out(JY_L), 'J4': jack_out(JY_R),

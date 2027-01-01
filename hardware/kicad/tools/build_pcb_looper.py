@@ -21,7 +21,7 @@ The control board stands on four M3 x 20 mm standoffs: 20, not 15, because here 
 ends. A 20-way IDC ribbon joins J5 and J6 pin for pin. Hole pattern, both boards: (67, 3.8), (67, 34), (119.25, 3.8),
 (119.25, 34). The holes are board-only footprints inside a 3.4 mm radius copper keepout.
 
-Coordinates are mm, origin top-left of each board, y down, rear edge (USB-C, jack centres at 10 and 28 mm) at y = 0.
+Coordinates are mm, origin top-left of each board, y down, rear edge (USB-C, jack bodies centred at 10 and 28 mm) at y = 0.
 """
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
@@ -40,7 +40,7 @@ def mm(v): return pcbnew.FromMM(v)
 def pt(x, y): return VECTOR2I(mm(x), mm(y))
 
 # ---------------------------------------------------------------- main board (the rev D stack main board, see build_pcb_stack.py)
-JY_L, JY_R = 10.0, 28.0                             # jack centres across the board, 18 mm apart
+JY_L, JY_R = 10.0, 28.0                             # jack body centres across the board, 18 mm apart; the hole axis is 1.44 mm further from the T pad row
 def jack_in(c): return (WM - 15.5, c - 5.79, 0)     # nose points +x (right end)
 def jack_out(c): return (15.5, c + 5.79, 180)       # nose points -x (left end)
 PLACE_MAIN = {

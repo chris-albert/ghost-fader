@@ -20,7 +20,7 @@ IDC ribbon (about 50 mm) joins J5 and J6 pin for pin. Hole pattern, main-board c
 (119.25, 3.8), (119.25, 34) = control-board (8, 3.8), (8, 34), (60.25, 3.8), (60.25, 34). The holes are board-only footprints
 (not in the schematic) inside a 3.4 mm radius copper keepout, so a metal standoff or screw head touches neither ground.
 
-Coordinates are mm, origin top-left of each board, y down, rear edge (USB-C, jack centres at 10 and 28 mm) at y = 0.
+Coordinates are mm, origin top-left of each board, y down, rear edge (USB-C, jack bodies centred at 10 and 28 mm) at y = 0.
 """
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
@@ -39,7 +39,7 @@ def pt(x, y): return VECTOR2I(mm(x), mm(y))
 
 # ---------------------------------------------------------------- main board
 WM = 150.0
-JY_L, JY_R = 10.0, 28.0                             # jack centres across the board, 18 mm apart
+JY_L, JY_R = 10.0, 28.0                             # jack body centres across the board, 18 mm apart; the hole axis is 1.44 mm further from the T pad row
 def jack_in(c): return (WM - 15.5, c - 5.79, 0)     # nose points +x (right end)
 def jack_out(c): return (15.5, c + 5.79, 180)       # nose points -x (left end)
 PLACE_MAIN = {

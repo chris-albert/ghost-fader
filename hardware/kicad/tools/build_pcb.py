@@ -41,7 +41,7 @@ def pt(x, y): return VECTOR2I(mm(x), mm(y))
 
 # ---------------------------------------------------------------- placement: ref -> (x, y, rotation)
 # Anchor is the footprint origin (pad 1 / T pad / body centre, as each library footprint defines it).
-def jack(c): return (c - 5.79, 15.5, 90)      # nose points to the rear edge, T pad column at x = c - 5.79
+def jack(c): return (c - 5.79, 15.5, 90)      # nose points to the rear edge, T pad column at x = c - 5.79; c is the body centre, the hole axis is at c + 1.44
 PLACE = {
     # rear jacks, in L, in R, out L, out R
     'J1': jack(19), 'J2': jack(39), 'J3': jack(68), 'J4': jack(90),
